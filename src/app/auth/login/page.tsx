@@ -27,40 +27,53 @@ function LoginForm() {
       ? "Login callback failed. Please try again."
       : errorParam === "confirmation_failed"
         ? "Email confirmation failed. Please try again."
-        : null,
+        : errorParam === "configuration"
+          ? "Authentication is not configured in this environment."
+          : errorParam === "unavailable"
+            ? "Authentication is temporarily unavailable. Please try again later."
+            : null,
   );
 
   async function handleEmailLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      // GA4-04: 密码登录成功打 login
+      trackEvent("login", { method: "email" });
+      // SOP-3V-10: /api/ 前缀的 next（checkout 回跳）必须整页跳转——
+      // SPA router.push 对 Route Handler 的 302 外部跳转处理不确定，整页跳转必然走真 302
+      if (next.startsWith("/api/")) {
+        window.location.assign(next);
+        return;
+      }
+      router.push(next);
+      router.refresh();
+    } catch {
+      setError("Authentication is unavailable in this environment. Please try again later.");
+    } finally {
+      setLoading(false);
     }
-    // GA4-04: 密码登录成功打 login
-    trackEvent("login", { method: "email" });
-    // SOP-3V-10: /api/ 前缀的 next（checkout 回跳）必须整页跳转——
-    // SPA router.push 对 Route Handler 的 302 外部跳转处理不确定，整页跳转必然走真 302
-    if (next.startsWith("/api/")) {
-      window.location.assign(next);
-      return;
-    }
-    router.push(next);
-    router.refresh();
   }
 
   async function handleOAuth(provider: "google" | "github") {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${getURL()}auth/callback?next=${encodeURIComponent(next)}&method=oauth`,
-      },
-    });
+    try {
+      const supabase = createClient();
+      await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${getURL()}auth/callback?next=${encodeURIComponent(next)}&method=oauth`,
+        },
+      });
+    } catch {
+      setError("Authentication is unavailable in this environment. Please try again later.");
+    }
   }
 
   return (

@@ -22,6 +22,12 @@ export interface TemplateRecord {
   luauServerAsset?: string;
   /** 模板简介 */
   description: string;
+  /** 可选 SEO/OG 标题；未配置时回退模板默认标题 */
+  metaTitle?: string;
+  /** 可选 SEO/OG 描述；未配置时回退 description */
+  metaDescription?: string;
+  /** 可选详情页 H1；未配置时回退模板默认 H1 */
+  h1?: string;
   price: number;
   priceCurrency: string;
   category: string;
@@ -49,9 +55,13 @@ export const TEMPLATES: Record<string, TemplateRecord> = {
     feature: "Drag & Equip",
     description:
       "A slot-based RPG inventory GUI for Roblox with drag-and-drop, equip slots, item rarity colors, and tooltips. This template provides a complete inventory system that supports item collection, equipment management, drag-and-drop interactions, rarity-based color coding, and informative tooltips on hover. It is designed for RPG, adventure, and survival games where players collect and manage items.",
+    metaTitle: "Roblox Inventory GUI Template — Free RPG",
+    metaDescription:
+      "A free Roblox inventory GUI template with grid slots, item tooltips and a bag toggle. Drag the layout, adjust it, then export clean Luau to Studio.",
+    h1: "Roblox Inventory GUI Template",
     price: 0,
     priceCurrency: "USD",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-24",
     category: "Inventory",
     style: "dark",
     device: "desktop",
@@ -117,9 +127,9 @@ end)`,
     feature: "Buy & Equip Pets",
     description:
       "A cartoony pet shop UI with rarity badges, buy buttons, coin balance, and equipped-pet preview panel. Designed for pet collection games, simulators, and RPGs where players can browse, purchase, and equip companion pets. Features 6 pet cards with visual rarity indicators, animated purchase flow, and a dedicated preview panel for the currently equipped pet.",
-    price: 9.99,
+    price: 0,
     priceCurrency: "USD",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-23",
     category: "Shop",
     style: "cartoon",
     device: "desktop",
@@ -149,9 +159,13 @@ end`,
     feature: "Gamepass & Devproduct Ready",
     description:
       "A general-purpose shop GUI with category tabs, item grid, and purchase prompts wired to MarketplaceService. Supports both Gamepasses and Developer Products. Features a clean bright design with animated purchase flow, category filtering, and detailed item descriptions. Ready for monetization out of the box.",
+    metaTitle: "Roblox Shop UI Template — Free Shop GUI",
+    metaDescription:
+      "A free Roblox shop UI template with item cards, coin balance and buy button. Drag the layout, restyle it, then export clean Luau to Roblox Studio.",
+    h1: "Roblox Shop UI Template",
     price: 0,
     priceCurrency: "USD",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-24",
     category: "Shop",
     style: "bright",
     device: "desktop",
@@ -180,9 +194,13 @@ end)`,
     feature: "OrderedDataStore Powered",
     description:
       "A top-10 global leaderboard GUI with player name, avatar placeholder, and score. Auto-refreshes every minute. This template provides a production-ready leaderboard system that displays the highest-scoring players across your entire Roblox game. It features a clean, modern design with automatic data synchronization, smooth entry animations, and a responsive layout that works on all screen sizes.",
+    metaTitle: "Roblox Leaderboard GUI Template — Free",
+    metaDescription:
+      "A free Roblox leaderboard GUI template with ranked rows, avatar slots and a live top-player list. Drag the layout, then export clean Luau to Studio.",
+    h1: "Roblox Leaderboard GUI Template",
     price: 0,
     priceCurrency: "USD",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-24",
     category: "Leaderboard",
     style: "clean",
     device: "desktop",
@@ -307,9 +325,13 @@ end`,
     feature: "Ammo / Health / Crosshair",
     description:
       "A tactical FPS HUD with ammo counter, health bar, crosshair, and kill feed placeholder. Designed for performance-focused first-person shooter experiences on Roblox. Features a dark tactical aesthetic inspired by modern military shooters, with high-contrast UI elements that remain readable during intense gameplay.",
-    price: 9.99,
+    metaTitle: "Roblox FPS HUD Template — Health & Ammo",
+    metaDescription:
+      "A free Roblox FPS HUD template with health bar, ammo counter and crosshair. Preview the layout in the browser, then export clean Luau to Roblox Studio.",
+    h1: "Roblox FPS HUD Template",
+    price: 0,
     priceCurrency: "USD",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-24",
     category: "HUD",
     style: "dark",
     device: "desktop",
@@ -369,9 +391,9 @@ end`,
     feature: "NPC Chat & Choices",
     description:
       "An NPC dialogue UI with typewriter text, speaker portrait placeholder, and branching choice buttons. Designed for story-driven Roblox experiences with a charming cartoon aesthetic. Features smooth typewriter text animation, animated NPC portraits, player choice branching, and full dialogue tree support for complex narrative flows.",
-    price: 9.99,
+    price: 0,
     priceCurrency: "USD",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-23",
     category: "Dialogue",
     style: "cartoon",
     device: "desktop",

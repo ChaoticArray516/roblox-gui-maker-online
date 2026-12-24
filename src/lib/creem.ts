@@ -36,6 +36,7 @@ export const CREEM_TEST_MODE =
 export const creem = new Creem({
   apiKey: CREEM_API_KEY,
   server: CREEM_TEST_MODE ? "test" : "prod",
+  timeoutMs: 15_000,
 });
 
 /**
@@ -44,19 +45,12 @@ export const creem = new Creem({
  * 部署时在 Vercel 注入真实 prod_xxx ID（Creem Dashboard 建产品后获得）。
  * 未配置时为空字符串，checkout 路由会返回 400 提示未配置。
  *
- * 数值与 src/lib/constants.ts PRO_PLAN + src/lib/templates.ts 同源:
- *   - Pro Plan: $9.99/月(constants.ts)
- *   - $9.99 模板: fps-hud / pet-shop / dialogue-system(templates.ts)
+ * Pro 价格与 src/lib/constants.ts PRO_PLAN 同源：$9.99/月。
+ * 现有 13 个模板全部免费，不再配置一次性模板产品。
  */
 export const PRODUCTS = {
   /** 订阅: Pro 月付 $9.99 */
   PRO_MONTHLY: process.env.CREEM_PRODUCT_PRO_MONTHLY ?? "",
-  /** 一次性: $9.99 模板 - FPS HUD */
-  TEMPLATE_FPS_HUD: process.env.CREEM_PRODUCT_TEMPLATE_FPS_HUD ?? "",
-  /** 一次性: $9.99 模板 - Pet Shop */
-  TEMPLATE_PET_SHOP: process.env.CREEM_PRODUCT_TEMPLATE_PET_SHOP ?? "",
-  /** 一次性: $9.99 模板 - Dialogue System */
-  TEMPLATE_DIALOGUE: process.env.CREEM_PRODUCT_TEMPLATE_DIALOGUE ?? "",
 } as const;
 
 export type ProductKey = keyof typeof PRODUCTS;
@@ -68,7 +62,7 @@ export type ProductKey = keyof typeof PRODUCTS;
  * @param params.userId       Supabase user id;放进 metadata,webhook 用它定位用户
  * @param params.email        客户邮箱;Creem 会预填到 checkout 页
  * @param params.successUrl   付款成功跳转;默认 ${SITE_URL}/dashboard?checkout=success
- * @param params.metadata     额外业务数据(例如 templateSlug);默认仅 userId+source
+ * @param params.metadata     额外业务数据;默认仅 userId+source
  *
  * 返回 CheckoutEntity,前端用 .checkoutUrl 跳转到 Creem 结账页。
  */
@@ -77,21 +71,23 @@ export async function createCheckoutSession(params: {
   userId: string;
   email: string;
   successUrl?: string;
+  requestId?: string;
   metadata?: Record<string, string>;
 }) {
-  const { productId, userId, email, successUrl, metadata } = params;
+  const { productId, userId, email, successUrl, requestId, metadata } = params;
 
   return await creem.checkouts.create({
     productId,
     successUrl: successUrl ?? `${SITE_URL}/dashboard?checkout=success`,
-    customer: { email },
+    ...(email ? { customer: { email } } : {}),
+    ...(requestId ? { requestId } : {}),
     metadata: {
+      ...metadata,
       // referenceId 是 @creem_io/nextjs webhook 读 userId 的约定字段（SOP-3H-06）
       referenceId: userId,
       userId,
       source: "web",
       timestamp: new Date().toISOString(),
-      ...metadata,
     },
   });
 }
@@ -119,8 +115,8 @@ export async function getCustomerPortalLink(customerId: string) {
 }
 
 /**
- * 工具:从 Creem 产品 slug 映射回应用层 PRODUCT key
- * webhook 收到产品事件时,用此识别这是 Pro 订阅还是模板购买
+ * 工具:从 Creem 产品 ID 映射回应用层 PRODUCT key
+ * webhook 收到产品事件时,用此识别 Pro 订阅产品
  */
 export function findProductKey(productId: string): ProductKey | null {
   const entries = Object.entries(PRODUCTS) as [ProductKey, string][];

@@ -7,11 +7,9 @@ import { join } from "path";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, TemplateDetailJsonLd, buildPageOpenGraph } from "@/components/seo";
-import { TemplatePurchaseButton } from "@/components/templates/TemplatePurchaseButton";
 import { TemplateCodeViewer } from "@/components/templates/TemplateCodeViewer";
 import { TemplateLivePreview } from "@/components/templates/TemplateLivePreview";
 import { CodeBlock, FAQAccordion, InternalLink } from "@/components/content";
-import { PRODUCTS } from "@/lib/creem";
 import {
   TEMPLATES,
   TEMPLATE_SLUGS,
@@ -23,13 +21,6 @@ import {
   getTemplateInteractiveElements,
   getTemplatePreviewTree,
 } from "@/lib/template-preview-trees";
-
-/** 付费模板 slug → Creem 产品 key 映射 */
-const PAID_TEMPLATE_PRODUCT: Record<string, keyof typeof PRODUCTS> = {
-  "fps-hud": "TEMPLATE_FPS_HUD",
-  "pet-shop": "TEMPLATE_PET_SHOP",
-  "dialogue-system": "TEMPLATE_DIALOGUE",
-};
 
 /** 读取 public/ 下静态 Luau 资产；失败时返回 undefined */
 function readLuauAsset(assetPath?: string): string | undefined {
@@ -53,16 +44,17 @@ export async function generateMetadata({
   const { slug } = await params;
   const tpl = TEMPLATES[slug];
   if (!tpl) return {};
-  const title = `${tpl.name} Roblox GUI Template with ${tpl.feature}`;
+  const title = tpl.metaTitle ?? `${tpl.name} Roblox GUI Template with ${tpl.feature}`;
+  const description = tpl.metaDescription ?? tpl.description;
   return {
     title,
-    description: tpl.description,
+    description,
     alternates: { canonical: `/templates/${tpl.slug}` },
     // SOP-3W-02: 页级 OG/Twitter（路径 A 双键；专属 1200×630 图为后置任务，先用默认图）
     ...buildPageOpenGraph({
       url: `/templates/${tpl.slug}`,
       title,
-      description: tpl.description,
+      description,
     }),
   };
 }
@@ -78,10 +70,6 @@ export default async function TemplateDetailPage({
 
   const similar = getSimilarTemplates(slug, 3);
   const detail = TEMPLATE_DETAILS[slug];
-  // SOP-3V-10: productId 为空（CREEM_PRODUCT_* 未配置）→ 不渲染 Buy，杜绝 503 入口
-  const productKey = PAID_TEMPLATE_PRODUCT[tpl.slug];
-  const productId =
-    tpl.price > 0 && productKey ? PRODUCTS[productKey] || undefined : undefined;
   const clientCode = readLuauAsset(tpl.luauClientAsset) ?? tpl.luauPreview;
   const serverCode = readLuauAsset(tpl.luauServerAsset);
 
@@ -109,7 +97,7 @@ export default async function TemplateDetailPage({
           ]}
         />
         <h1 className="font-display text-4xl font-semibold tracking-tight text-text">
-          {tpl.name} Roblox GUI Template with {tpl.feature}
+          {tpl.h1 ?? `${tpl.name} Roblox GUI Template with ${tpl.feature}`}
         </h1>
         <p className="text-lg text-text-muted">{tpl.description}</p>
 
@@ -118,11 +106,9 @@ export default async function TemplateDetailPage({
             {tpl.category}
           </span>
           <span>{getTemplatePriceLabel(tpl)}</span>
-          {tpl.price > 0 && (
-            <span className="text-xs text-text-muted">
-              · Open in editor for free during beta
-            </span>
-          )}
+          <span className="text-xs text-text-muted">
+            Open in editor for free · Export clean Luau at no cost
+          </span>
         </div>
 
         {/* Image gallery */}
@@ -154,19 +140,12 @@ export default async function TemplateDetailPage({
           >
             Open in Web Editor
           </Link>
-          {productId ? (
-            <TemplatePurchaseButton
-              slug={tpl.slug}
-              productId={productId}
-            />
-          ) : (
-            <Link
-              href="/plugin"
-              className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
-            >
-              Join Studio plugin waitlist
-            </Link>
-          )}
+          <Link
+            href="/plugin"
+            className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+          >
+            Join Studio plugin waitlist
+          </Link>
         </div>
 
         {/* Live preview */}

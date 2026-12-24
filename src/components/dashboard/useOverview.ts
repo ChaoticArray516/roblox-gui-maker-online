@@ -21,39 +21,41 @@ export function useOverview() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const [{ data: profile }, { data: latest }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("credits_remaining, plan, email")
+          .eq("id", user.id)
+          .single(),
+        supabase
+          .from("projects")
+          .select("id, name")
+          .eq("user_id", user.id)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
+      if (profile) {
+        setData({
+          email: profile.email ?? user.email ?? null,
+          creditsRemaining: profile.credits_remaining,
+          plan: profile.plan as "Free" | "Pro",
+          latestProject: latest
+            ? { id: latest.id as string, name: (latest.name as string) || "Untitled GUI" }
+            : null,
+        });
+      }
+    } catch {
+      setData(null);
+    } finally {
       setLoading(false);
-      return;
     }
-    const [{ data: profile }, { data: latest }] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("credits_remaining, plan, email")
-        .eq("id", user.id)
-        .single(),
-      supabase
-        .from("projects")
-        .select("id, name")
-        .eq("user_id", user.id)
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-    ]);
-    if (profile) {
-      setData({
-        email: profile.email ?? user.email ?? null,
-        creditsRemaining: profile.credits_remaining,
-        plan: profile.plan as "Free" | "Pro",
-        latestProject: latest
-          ? { id: latest.id as string, name: (latest.name as string) || "Untitled GUI" }
-          : null,
-      });
-    }
-    setLoading(false);
   }, []);
 
   useEffect(() => {

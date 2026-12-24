@@ -53,7 +53,7 @@ Copy `.env.local.example` → `.env.local` and fill in:
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only privileged ops (credit RPCs, generation logging) — **never expose** |
 | `OPENROUTER_API_KEY` | AI generation; absent → Mock demo streams |
 | `CREEM_API_KEY` / `CREEM_WEBHOOK_SECRET` | Billing; `creem_test_` prefix auto-selects sandbox |
-| `CREEM_PRODUCT_*` | Pro monthly + paid template product IDs |
+| `CREEM_PRODUCT_PRO_MONTHLY` | Pro monthly product ID |
 | `NEXT_PUBLIC_GA_ID` | GA4 (optional) |
 
 **Real keys must never be committed** — `.gitignore` blocks `.env*` (only `.env.local.example` is tracked). On Vercel, set the same names in Project Settings → Environment Variables.

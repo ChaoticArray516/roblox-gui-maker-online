@@ -19,6 +19,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$WORKSPACE_DIR"
 # vercel_test.txt 相对路径：workspace -> roblox_gui -> projsys -> ... -> action/func_api/vercel/
 TOKEN_FILE="$WORKSPACE_DIR/../../../action/func_api/vercel/vercel_test.txt"
 
@@ -44,14 +45,38 @@ fi
 echo "→ 拉取生产环境配置..."
 vercel pull --yes --environment=production
 
-echo "→ 云端构建 + 部署到生产（Next 16 ISR 模式）..."
-DEPLOY_URL=$(vercel deploy --prod --yes 2>&1 | grep -oE 'https://[a-z0-9.-]+\.vercel\.app' | head -1)
+echo "→ 校验生产环境变量..."
+VERCEL_ENV_FILE="$WORKSPACE_DIR/.vercel/.env.production.local" REQUIRE_PRODUCTION_ENV=true pnpm verify:env
 
-if [[ -z "$DEPLOY_URL" ]]; then
-  echo "⚠️  未能解析部署 URL，请查看上方输出"
-  exit 0
+echo "→ 部署前质量门禁..."
+pnpm type-check
+pnpm lint
+pnpm content-check
+pnpm test:unit
+pnpm test:e2e
+pnpm test:env
+
+echo "→ 云端构建 + 部署到生产（Next 16 ISR 模式）..."
+DEPLOY_LOG="$(mktemp)"
+if ! vercel deploy --prod --yes 2>&1 | tee "$DEPLOY_LOG"; then
+  echo "❌ Vercel 部署失败"
+  exit 1
 fi
 
+DEPLOY_URL=$(grep -oE 'Production[[:space:]]+https://[a-z0-9.-]+\.vercel\.app' "$DEPLOY_LOG" | tail -1 | awk '{print $2}')
+if [[ -z "$DEPLOY_URL" ]]; then
+  echo "❌ 未能解析生产部署 URL"
+  exit 1
+fi
+
+echo "→ 部署后冒烟: $DEPLOY_URL"
+for path in "/" "/templates" "/pricing" "/sitemap.xml"; do
+  if ! curl -fsS -o /dev/null "$DEPLOY_URL$path"; then
+    echo "❌ 冒烟失败: $DEPLOY_URL$path"
+    exit 1
+  fi
+done
+
 echo ""
-echo "✅ 部署成功: $DEPLOY_URL"
+echo "✅ 部署与冒烟成功: $DEPLOY_URL"
 echo "→ 自定义域名 roblox-gui-maker.online 将自动绑定（若已配置）"

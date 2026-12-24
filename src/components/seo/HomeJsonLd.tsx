@@ -58,7 +58,7 @@ export function HomeJsonLd() {
         "Free Roblox GUI maker with 50 AI credits per month",
         "No-code Roblox GUI creator - design visually without Luau",
         "Planned: Figma to Roblox Studio import",
-        "Template marketplace with pre-built UI components",
+        "Free template library with 13 pre-built UI components",
         "Planned: Roblox Studio plugin for direct asset sync",
       ],
       browserRequirements:

@@ -30,6 +30,10 @@ export interface UseCaseData {
   /** 设计提示（可选，3-5 条） */
   designTips: string[];
   relatedTemplates: string[];
+  metaTitle?: string;
+  faqs?: { question: string; answer: string }[];
+  internalLinks?: { href: string; label: string }[];
+  primaryCtaLabel?: string;
 }
 
 export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
@@ -188,11 +192,13 @@ export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
   },
   "tycoon-ui": {
     slug: "tycoon-ui",
-    modifiedAt: "2026-07-19",
+    modifiedAt: "2026-12-24",
     gameType: "Tycoon",
-    h1: "Design the Perfect Tycoon UI for Your Roblox Game",
+    metaTitle: "Roblox Tycoon UI: Cash & Upgrades",
+    h1: "Roblox Tycoon UI Layouts",
     description:
-      "Tycoon games need cash counters, purchase buttons, a base overview, and an upgrade tree - all readable while the player manages their factory.",
+      "How to structure a Roblox tycoon UI: cash counter, upgrade buttons and a purchase panel. Free templates and a drag-and-drop editor that exports Luau.",
+    primaryCtaLabel: "Open the editor",
     intro:
       "Tycoon UI balances two competing needs: the player has to see their cash grow constantly, and they also have to manage a base full of machines, conveyors, and upgrades. The HUD shows cash and stats; the base UI shows the layout and lets the player buy and upgrade. This guide covers the cash counter, the purchase panel, the upgrade tree, and the base overview that makes a tycoon game playable.",
     requirements: [
@@ -228,12 +234,52 @@ export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
         heading: "Stats and the save indicator",
         body: "Tycoon players are stats junkies. Show income per second, total earned, and the current multiplier in a compact panel, updated every second. Use a RunService.Heartbeat loop on the client to estimate income between server updates, so the numbers tick up smoothly. The save indicator is small but critical: after every DataStore write, flash a 'Saved' TextLabel in a corner for one second. Tycoon players have been burned by progress loss, and that indicator is how you earn their trust. If a save fails, show a red 'Save failed - reconnecting' warning instead of hiding the error.",
       },
+      {
+        heading: "Cash counter, upgrade buttons and a purchase panel",
+        body: "A clear tycoon HUD groups three jobs: watching cash, buying new machines, and improving what you already own. Keep the cash counter at top-center so the balance never leaves the player's sightline. Put upgrade buttons in a fixed bottom or side cluster with the upgrade name, level, and cost on each TextButton. The purchase panel holds new droppers and conveyor plots, and each row should show what the item does before the player spends. Disable or dim any button the player cannot afford yet instead of letting taps fail silently.",
+      },
+      {
+        heading: "Laying out the tycoon HUD on small screens",
+        body: "Good roblox gui design starts with thumb reach and screen space on a phone. On a narrow display, collapse the stats panel into one compact row and move upgrade buttons into a bottom bar above the Roblox hotbar. Keep touch targets at least 44 to 56 pixels tall and leave safe margins for the notch and top-left menu icons. A roblox simulator ui often packs counters and pet icons into the same space, so borrow its discipline: monospace digits for cash, short labels, and Scale sizing tested at 375px width in device preview.",
+      },
+      {
+        heading: "Which free templates fit a tycoon game",
+        body: "You do not have to start from an empty ScreenGui. The shop-ui template gives you item cards, a coin balance header, and a buy button layout that adapts naturally into a tycoon purchase panel. The leaderboard template works well for a side stats board or a cash-per-second ranking panel among players on the same server. For retention loops, the daily-rewards template supplies claim cards and countdown slots you can restyle to match your base theme. All of these templates are free to open, edit, and export.",
+      },
+      {
+        heading: "Exporting the UI and wiring it to your scripts",
+        body: "Once the layout looks right in the browser editor, export the ScreenGui as Luau and place it in StarterGui. The exported code builds the Frames, TextLabels, and TextButtons with Scale sizing and UICorner styling, so you can drop it into Studio without rebuilding properties by hand. Keep client-only animations such as counter pops in a LocalScript, and route every purchase or upgrade through a RemoteEvent to a server Script that checks the player's cash. Never trust a client-side price or balance change.",
+      },
     ],
     designTips: [
       "Format cash with commas and a currency symbol - raw numbers feel unfinished.",
       "Animate the cash counter on increase so growth feels rewarding.",
       "Show locked upgrades with their cost and requirement - players plan ahead.",
       "Flash the save indicator after every DataStore write to build player trust.",
+    ],
+    faqs: [
+      {
+        question: "Is the tycoon UI free to edit and export?",
+        answer: "Yes. You can open the layout in the browser editor, customize colors and positions, and export Luau for Roblox Studio for free. The templates referenced on this page are also free to use.",
+      },
+      {
+        question: "How do I keep the cash counter accurate?",
+        answer: "Update the label immediately on the client for responsive feedback, but let the server own the real balance. When the server fires a RemoteEvent with the confirmed amount, overwrite the label so small differences never pile up.",
+      },
+      {
+        question: "Where should upgrade buttons sit on mobile?",
+        answer: "Anchor upgrade buttons along the bottom or lower-right thumb zone, above the default hotbar. Use Scale sizing with a minimum touch size so buttons stay easy to tap without covering the cash counter at the top.",
+      },
+      {
+        question: "Which templates work for a tycoon purchase panel?",
+        answer: "Start with the shop-ui template for item cards and coin balance, add the leaderboard template for player stat rankings, and use the daily-rewards template for timed login claim panels.",
+      },
+    ],
+    internalLinks: [
+      { href: "/templates/shop-ui", label: "Roblox shop UI template" },
+      { href: "/templates/leaderboard", label: "Roblox leaderboard GUI template" },
+      { href: "/templates", label: "Roblox GUI templates" },
+      { href: "/", label: "Roblox GUI maker" },
     ],
     relatedTemplates: ["/templates/shop-ui", "/templates/leaderboard", "/templates/main-menu"],
   },

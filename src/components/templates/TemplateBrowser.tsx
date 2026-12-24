@@ -4,7 +4,7 @@
  * SOP-3V-02: /templates 筛选器实装（"假装能用"清剿）
  *
  * Category 选项从 TEMPLATES 数据派生（[...new Set(...)]），今后加模板/加分类自动同步；
- * Price 选项与卡片 getTemplatePriceLabel 对齐（All / Free / Marketplace，废除 "Premium"）；
+ * Price 选项与卡片 getTemplatePriceLabel 对齐（All / Free；13 个模板全部免费）；
  * Sort 砍掉——TemplateRecord 无日期字段，"Newest" 无数据基础（不放假功能）。
  * 空态兜底 + 结果计数 aria-live，防"点了没反应/点了变空"二次误解。
  *
@@ -20,12 +20,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type TemplateRecord, getTemplatePriceLabel } from "@/lib/templates";
 
-type PriceFilter = "all" | "free" | "marketplace";
+type PriceFilter = "all" | "free";
 
 const PRICE_OPTIONS: { value: PriceFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "free", label: "Free" },
-  { value: "marketplace", label: "Marketplace" },
 ];
 
 export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) {
@@ -41,7 +40,11 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
   // 不用 useSearchParams()（/templates 是 ISR 页，裸调会触发 prerender Suspense bailout）。
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("category");
-    if (raw && categories.includes(raw)) setCategory(raw);
+    if (!raw) return;
+    // SOP-3X-14 P1-4：大小写不敏感匹配（模板 category 值为首字母大写规范形，
+    // 小写长尾 URL 如 ?category=inventory 不再静默回落 All）；命中后落规范形
+    const match = categories.find((c) => c.toLowerCase() === raw.toLowerCase());
+    if (match) setCategory(match);
     // categories 派生自 props，首次渲染即稳定
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -59,8 +62,7 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
     () =>
       templates.filter((t) => {
         const okCat = category === "All" || t.category === category;
-        const okPrice =
-          price === "all" || (price === "free" ? t.price === 0 : t.price > 0);
+        const okPrice = price === "all" || t.price === 0;
         return okCat && okPrice;
       }),
     [templates, category, price],

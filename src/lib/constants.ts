@@ -49,7 +49,8 @@ export const FREE_PLAN: PricingPlan = {
     "Drag-and-drop GUI editor",
     "50 AI generation credits / month",
     "Export clean Luau code",
-    "Access to free template library",
+    "All 13 templates included",
+    "Commercial usage rights",
   ],
   ctaLabel: "Start Free",
   ctaHref: "/editor",
@@ -65,7 +66,6 @@ export const PRO_PLAN: PricingPlan = {
   features: [
     "Everything in Free",
     "Unlimited AI generations",
-    "Premium template library",
     "Priority email support",
   ],
   ctaLabel: "Upgrade to Pro",
@@ -74,6 +74,10 @@ export const PRO_PLAN: PricingPlan = {
 };
 
 export const PRICING_PLANS: readonly PricingPlan[] = [FREE_PLAN, PRO_PLAN];
+
+export function getProPeriodLabel(status: string | null, formattedDate: string) {
+  return `${status === "canceled" ? "Pro access ends" : "Renews"} ${formattedDate}`;
+}
 
 /** SOP-3W-03: 导出格式基准表述（唯一事实源 = ExportMenu 实装：7 选项 6 类产物）。
  *  全站文案引用此常量或与之逐字对齐，禁止散落手写格式清单、禁止排他性

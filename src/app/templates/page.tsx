@@ -7,6 +7,7 @@ import { TemplatesListJsonLd, buildPageOpenGraph } from "@/components/seo";
 import { OG_PAGES } from "@/lib/og-pages";
 import { TemplateBrowser } from "@/components/templates/TemplateBrowser";
 import { TEMPLATES } from "@/lib/templates";
+import type { FAQItem } from "@/lib/types";
 
 export const revalidate = 3600; // ISR — keep in sync with ISR_REVALIDATE_SECONDS in @/lib/constants
 
@@ -21,21 +22,45 @@ export const metadata: Metadata = {
 
 const templates = Object.values(TEMPLATES);
 
+const TEMPLATES_HUB_FAQS: FAQItem[] = [
+  {
+    question: "Are all 13 Roblox GUI templates free?",
+    answer: "Yes. All 13 templates are free to open, edit, and export as Luau.",
+  },
+  {
+    question: "Can I customize a template before exporting?",
+    answer: "Yes. Open any template in the web editor to change its colors, sizes, layout, and scripts, then export clean Luau for your game.",
+  },
+  {
+    question: "What does each template export?",
+    answer: "Each template exports clean Luau for the UI layout and its interactions. Client and server scripts are included where the template needs server-side logic.",
+  },
+  {
+    question: "How do I add a template to Roblox Studio?",
+    answer: "Open the template in the web editor, click Export, and paste the Luau into StarterGui. A Studio plugin for direct import is planned.",
+  },
+];
+
 export default function TemplatesPage() {
   return (
     <>
       <head>
-        <TemplatesListJsonLd />
+        <TemplatesListJsonLd faqs={TEMPLATES_HUB_FAQS} />
       </head>
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-24">
         <header className="space-y-4">
           <h1 className="font-display text-4xl font-semibold tracking-tight text-text">
-            Free &amp; Premium Roblox GUI Templates (Ready-to-Play)
+            Roblox GUI Templates
           </h1>
           <p className="max-w-2xl text-text-muted">
-            A growing library of production-tested Roblox UIs: copy them into
-            your project or open straight in the Web Editor.
+            Start from a template, not a blank screen. Open any of the 13 free
+            layouts in the editor, customize it, and export clean Luau.
           </p>
+          <div>
+            <Link href="/editor" className={cn(buttonVariants({ size: "lg" }))}>
+              Open the editor
+            </Link>
+          </div>
           <p className="max-w-2xl rounded-xl border border-cyan-accent/30 bg-surface-raised px-4 py-3 text-sm text-text">
             <strong className="text-cyan-accent">Every template ships with
             REAL Luau logic</strong>{" "}
@@ -43,6 +68,25 @@ export default function TemplatesPage() {
             not just static visuals.
           </p>
         </header>
+
+        <section className="max-w-3xl">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
+            Free templates for HUD, inventory and menus
+          </h2>
+          <p className="mt-3 leading-7 text-text-muted">
+            Pick an FPS or simulator HUD, an inventory grid, a shop, a leaderboard,
+            or a menu. Each layout includes its Luau interactions and can be edited
+            before export. Start with the{" "}
+            <Link href="/templates/rpg-inventory" className="text-cyan-accent hover:underline">
+              roblox inventory GUI template
+            </Link>
+            , or read the{" "}
+            <Link href="/blog/top-10-free-roblox-gui-templates" className="text-cyan-accent hover:underline">
+              free roblox GUI templates guide
+            </Link>
+            {" "}to compare common starting points.
+          </p>
+        </section>
 
         <TemplateBrowser templates={templates} />
 
@@ -83,17 +127,19 @@ export default function TemplatesPage() {
               </li>
             </ol>
             <h3 className="mt-6 font-display text-lg font-semibold text-text">
-              What &quot;real Luau logic&quot; means
+              What each template exports
             </h3>
             <p className="mt-3 text-text-muted">
-              Most free Roblox GUI packs ship visual mockups with empty event
-              handlers. Our templates wire up the events that actually matter:
-              shop cards bind to <code>MarketplaceService:PromptProductPurchase</code>,
-              inventories use <code>UIDragDetector</code>-style handlers and
-              DataStore stubs, leaderboards integrate with{" "}
-              <code>OrderedDataStore</code>, and HUDs respond to{" "}
-              <code>Humanoid.HealthChanged</code> and{" "}
-              <code>UserInputService</code> input events.
+              Each template exports clean Luau with Scale-based sizing and the
+              event handlers for its UI: shop cards bind to{" "}
+              <code>MarketplaceService:PromptProductPurchase</code>, inventories
+              use drag-and-drop handlers and DataStore stubs, leaderboards read{" "}
+              <code>OrderedDataStore</code>, and HUDs respond to health and input
+              events. For responsive layouts, read{" "}
+              <Link href="/guides/fix-gui-scaling" className="text-cyan-accent hover:underline">
+                how to fix GUI scaling
+              </Link>
+              .
             </p>
             <h3 className="mt-6 font-display text-lg font-semibold text-text">
               Mobile, tablet, and desktop scaling
@@ -175,6 +221,28 @@ export default function TemplatesPage() {
           </Link>
         </section>
 
+        <section aria-labelledby="templates-faq-heading">
+          <h2
+            id="templates-faq-heading"
+            className="font-display text-2xl font-semibold tracking-tight text-text"
+          >
+            Frequently asked questions
+          </h2>
+          <div className="mt-6 flex flex-col gap-3">
+            {TEMPLATES_HUB_FAQS.map((faq) => (
+              <details
+                key={faq.question}
+                className="rounded-xl border border-glass-border bg-surface p-4"
+              >
+                <summary className="cursor-pointer font-medium text-text">
+                  {faq.question}
+                </summary>
+                <p className="mt-3 text-sm leading-7 text-text-muted">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         {/* CTA band */}
         <section className="rounded-2xl border border-glass-border bg-surface-raised p-8 text-center">
           <h2 className="font-display text-2xl font-semibold text-text">
@@ -188,8 +256,12 @@ export default function TemplatesPage() {
             href="/editor"
             className={cn(buttonVariants({ size: "lg" }), "mt-6")}
           >
-            Build it in the editor
+            Open the editor
           </Link>
+          <p className="mt-4 text-sm text-text-muted">
+            Return to <Link href="/" className="text-cyan-accent hover:underline">Roblox GUI maker</Link>
+            {" "}to generate a custom layout from a prompt.
+          </p>
         </section>
       </main>
     </>

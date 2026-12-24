@@ -23,6 +23,7 @@ import { useEditorContext } from "../context/EditorContext";
 import { normalizeAIGenerated } from "@/lib/openrouter";
 import type { AIGenerationRequest } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/env";
 import { trackEvent } from "@/lib/analytics";
 import { currentPathAsNext } from "@/lib/auth-next";
 import Link from "next/link";
@@ -97,6 +98,7 @@ export function AIGenerator() {
 
   // SOP-3X-03/04/05: 生成凭证与计时（响应头捕获 → 埋点/退款/自动落库用）
   const generationIdRef = useRef<string | null>(null);
+  const clientRequestIdRef = useRef<string | null>(null);
   const freeFirstRef = useRef(false);
   const genStartRef = useRef(0);
   const refundedRef = useRef(false);
@@ -107,6 +109,9 @@ export function AIGenerator() {
   const [aiFirstVisit, setAiFirstVisit] = useState(false);
 
   const abortRef = useRef<(() => void) | null>(null);
+  // 双击穿透守卫：generating 是 state（异步翻牌），同帧内第二次点击读到的仍是旧值
+  // ——gen3 双行双扣（13:25:32.75/33.31 两行 + 两笔 -1）的疑似机制，用 ref 同步拦截
+  const generatingRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -166,24 +171,32 @@ export function AIGenerator() {
 
   // 读登录态 + 积分（RLS：用户只能读自己的 profile）
   useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      setAuthState({ loggedIn: false, userId: null, credits: null, isPro: false });
+      return;
+    }
     const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (!user) {
+    supabase.auth.getUser()
+      .then(async ({ data: { user } }) => {
+        if (!user) {
+          setAuthState({ loggedIn: false, userId: null, credits: null, isPro: false });
+          return;
+        }
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("credits_remaining, plan")
+          .eq("id", user.id)
+          .single();
+        setAuthState({
+          loggedIn: true,
+          userId: user.id,
+          credits: profile?.credits_remaining ?? null,
+          isPro: profile?.plan === "Pro",
+        });
+      })
+      .catch(() => {
         setAuthState({ loggedIn: false, userId: null, credits: null, isPro: false });
-        return;
-      }
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("credits_remaining, plan")
-        .eq("id", user.id)
-        .single();
-      setAuthState({
-        loggedIn: true,
-        userId: user.id,
-        credits: profile?.credits_remaining ?? null,
-        isPro: profile?.plan === "Pro",
       });
-    });
   }, [success]); // 生成成功后刷新积分显示
 
   const applyExample = (ex: (typeof EXAMPLES)[number]) => {
@@ -226,7 +239,8 @@ export function AIGenerator() {
   };
 
   const handleGenerate = async () => {
-    if (!prompt.trim() || generating) return;
+    if (!prompt.trim() || generatingRef.current) return;
+    generatingRef.current = true;
     setGenerating(true);
     setError(null);
     setSuccess(null);
@@ -234,6 +248,7 @@ export function AIGenerator() {
 
     // SOP-3X-03: 埋点——生成开始（重置凭证/计时）
     generationIdRef.current = null;
+    clientRequestIdRef.current = crypto.randomUUID();
     freeFirstRef.current = false;
     refundedRef.current = false;
     genStartRef.current = Date.now();
@@ -250,7 +265,13 @@ export function AIGenerator() {
       const response = await fetch("/api/ai/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, guiType, style, device }),
+        body: JSON.stringify({
+          prompt,
+          guiType,
+          style,
+          device,
+          clientRequestId: clientRequestIdRef.current,
+        }),
         signal: controller.signal,
       });
 
@@ -352,12 +373,44 @@ export function AIGenerator() {
       }
     } finally {
       setGenerating(false);
+      generatingRef.current = false;
       abortRef.current = null;
     }
   };
 
   const handleCancel = () => {
+    // SOP-3X-10 真修（第二轮）：Vercel 不透传断连，abort 只断本地读取；
+    // 取消的确定性靠主动上报 cancel 端点（DB 行状态互斥，与服务端 settle 恰一方命中）
     abortRef.current?.();
+    const payload = generationIdRef.current
+      ? { generationId: generationIdRef.current }
+      : clientRequestIdRef.current
+        ? { clientRequestId: clientRequestIdRef.current }
+        : null;
+    if (!payload) return;
+
+    void (async () => {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const response = await fetch("/api/ai/generate/cancel", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            keepalive: true,
+          });
+          if (response.ok) return;
+          if (response.status === 404 && "clientRequestId" in payload) {
+            if (attempt < 4) {
+              await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+            }
+            continue;
+          }
+          if (response.status < 500) return;
+        } catch {
+          // 网络错误才重试；404/终态不重复上报
+        }
+      }
+    })();
   };
 
   const statusBadge = () => {

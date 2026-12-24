@@ -21,6 +21,7 @@ export interface UseCaseDetailJsonLdProps {
   steps: UseCaseStep[];
   /** 相关模板的绝对或相对 URL 列表 */
   relatedTemplates: string[];
+  faqs?: { question: string; answer: string }[];
 }
 
 export function UseCaseDetailJsonLd({
@@ -30,6 +31,7 @@ export function UseCaseDetailJsonLd({
   description,
   steps,
   relatedTemplates,
+  faqs,
 }: UseCaseDetailJsonLdProps) {
   const base = `${SITE_URL}/use-cases/${slug}`;
 
@@ -65,6 +67,18 @@ export function UseCaseDetailJsonLd({
       ],
     },
   ];
+
+  if (faqs && faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${base}#faq`,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
 
   return <JsonLd data={graph} id="use-case-detail-jsonld" />;
 }

@@ -6,8 +6,9 @@
  * 由 src/app/pricing/page.tsx 渲染（T2 接线）。
  */
 
-import { SITE_URL, SITE_DEFAULT_OG_IMAGE, SUPPORT_EMAIL } from "@/lib/site-config";
+import { SITE_URL, SITE_DEFAULT_OG_IMAGE } from "@/lib/site-config";
 import { FREE_PLAN, PRO_PLAN } from "@/lib/constants";
+import { PRICING_FAQ } from "@/lib/pricing-faq";
 import {
   MERCHANT_BRAND,
   MERCHANT_RETURN_POLICY,
@@ -24,7 +25,7 @@ export function PricingJsonLd() {
       "@id": `${SITE_URL}/pricing/#software-free`,
       name: "Roblox GUI Maker — Free Plan",
       description:
-        "Free tier with drag-and-drop editor, 50 AI generation credits per month, clean Luau export, and access to the free template library.",
+        "Free tier with drag-and-drop editor, 50 AI generation credits per month, clean Luau export, all 13 templates, and commercial usage rights.",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Web",
       offers: {
@@ -42,7 +43,7 @@ export function PricingJsonLd() {
       "@id": `${SITE_URL}/pricing/#product-pro`,
       name: "Roblox GUI Maker — Pro Plan",
       description:
-        "Unlimited AI generations, premium template library, priority Figma-to-Roblox import, and priority support.",
+        "Everything in Free, unlimited AI generations, and priority email support.",
       image: [SITE_DEFAULT_OG_IMAGE],
       brand: MERCHANT_BRAND,
       offers: {
@@ -59,48 +60,11 @@ export function PricingJsonLd() {
     },
     {
       "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "What's included in the free plan?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "The free plan includes the full drag-and-drop editor, 50 AI generation credits per month, clean Luau code export, and access to the free template library. The Roblox Studio plugin community tier will be included once the plugin launches.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How much does the Pro plan cost?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Pro is $9.99 per month. It adds unlimited AI generations, the premium template library, priority Figma import, and priority email support.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can I cancel my Pro subscription anytime?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "You can cancel your Pro subscription at any time. You'll retain Pro access until the end of your billing period, then drop to the Free plan automatically.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do you offer student or indie developer discounts?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes! We offer a 50% discount for students with a valid .edu email and for indie developers who have earned less than $1,000 from their Roblox games in the past 12 months. Contact support to apply.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What's your refund policy?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: `Pro subscriptions come with a 14-day money-back guarantee. Email ${SUPPORT_EMAIL} within 14 days of your first charge and we'll refund in full — no questions asked. Marketplace template purchases are also eligible for a 14-day refund if the template is broken or significantly differs from its description.`,
-          },
-        },
-      ],
+      mainEntity: PRICING_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
     },
   ];
 
