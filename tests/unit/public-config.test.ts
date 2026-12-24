@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { getPublicSupabaseConfig, isSupabaseConfigured } from "../../src/lib/env";
 
 const URL_KEY = "NEXT_PUBLIC_SUPABASE_URL";
@@ -35,4 +36,9 @@ test("rejects missing, placeholder and malformed configs", () => {
     assert.equal(getPublicSupabaseConfig(), null, url);
   }
   restoreEnv();
+});
+
+test("layout does not preconnect to an unused CDN hostname", () => {
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  assert(!layout.includes("https://cdn.roblox-gui-maker.online"));
 });

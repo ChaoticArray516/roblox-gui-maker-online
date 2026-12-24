@@ -114,7 +114,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="https://cdn.roblox-gui-maker.online" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://tr.rbxcdn.com" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground antialiased">
