@@ -71,7 +71,7 @@ export const COMPARES: Record<CompareSlug, CompareData> = {
       },
       {
         heading: "Pricing and free tiers",
-        body: "Roblox GUI Maker has a free tier with 50 AI generation credits per month, full editor access, and the public template library. Pro is $9.99 per month with unlimited generations and premium templates. Bloxsmith sells UI kits individually - prices vary by pack. FigBloxUI has a free tier for small designs and paid plans for larger projects. If you ship multiple games or iterate often, a subscription with unlimited credits (Roblox GUI Maker Pro) tends to be cheaper than per-kit purchases over a year.",
+        body: "Roblox GUI Maker has a free tier with 50 AI generation credits per month, full editor access, and the public template library. Pro is $9.99 per month with unlimited generations and priority email support. Bloxsmith sells UI kits individually - prices vary by pack. FigBloxUI has a free tier for small designs and paid plans for larger projects. If you ship multiple games or iterate often, a subscription with unlimited credits (Roblox GUI Maker Pro) tends to be cheaper than per-kit purchases over a year.",
       },
     ],
     faqs: [

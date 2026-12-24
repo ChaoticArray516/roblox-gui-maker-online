@@ -4,7 +4,8 @@
  * SOP-3J-03: FAQAccordion — FAQ 手风琴组件
  *
  * 基于 shadcn accordion，复用现有 FaqJsonLd 注入 FAQPage Schema（非新建 Schema 组件）。
- * 可在 SSG 页面中作为 client island 使用。
+ * 可在 SSG 页面中作为 client island 使用；keepMounted 保留关闭面板的 SSR 文本，
+ * 使构建 HTML 中的可见 FAQ 与 JSON-LD 可逐字核对。
  */
 
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export function FAQAccordion({
       {injectSchema && <FaqJsonLd items={items} />}
       <Accordion
         multiple
+        keepMounted
         className={cn("flex w-full flex-col gap-3", className)}
       >
         {items.map((faq, index) => (

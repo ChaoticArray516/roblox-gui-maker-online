@@ -23,6 +23,7 @@ import { generateClientLuau } from "@/lib/luau-generator";
 import { getTemplateEditorTree } from "@/lib/template-editor-trees";
 import { TEMPLATES } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/env";
 import { trackEvent } from "@/lib/analytics";
 
 interface ClipboardData {
@@ -99,7 +100,9 @@ export function useEditorState() {
   );
   // SAVE-02: ?project= 加载降级提示（越权/不存在/解析失败时给用户可见反馈）
   const [notice, setNotice] = useState<string | null>(null);
-  const projectLoadedRef = useRef(false);
+  // SOP-3X-11 P1-1：删 projectLoadedRef 单飞——StrictMode 双挂载时第一次 effect 的
+  // cleanup 后置位会永久拦截第二次加载（dev 永卡）；改 effect 局部 cancelled 语义
+  const pendingSaveRunRef = useRef(false);
   // SOP-3X-07: ?project= 加载期标志——Canvas 空态提示在加载完成前不渲染（治空画布闪烁）
   const [projectLoading, setProjectLoading] = useState(!!projectParam);
 
@@ -335,8 +338,14 @@ export function useEditorState() {
 
   // SAVE-02: ?project=<id> 恢复——RLS 自动限定本人；越权/不存在/解析失败 → 空画布 + 降级提示
   useEffect(() => {
-    if (!projectParam || projectLoadedRef.current) return;
-    projectLoadedRef.current = true;
+    if (!projectParam) return;
+    if (!isSupabaseConfigured()) {
+      setNotice("Cloud projects are unavailable in this environment. Starting from a blank canvas.");
+      setProjectLoading(false);
+      return;
+    }
+    // SOP-3X-11：局部 cancelled（每次 effect 独立）——StrictMode 第二次 setup 正常
+    // 重跑加载，第一次的迟到响应由 :350 的 if (cancelled) return 丢弃
     let cancelled = false;
 
     (async () => {
@@ -376,6 +385,11 @@ export function useEditorState() {
         setProjectName(
           (data as { name?: string }).name?.trim() || "Untitled GUI",
         );
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to load project:", error);
+          setNotice("Could not open that project. Starting from a blank canvas.");
+        }
       } finally {
         // SOP-3X-07: 加载结束（成功/失败/降级）统一放行空态渲染
         if (!cancelled) setProjectLoading(false);
@@ -478,6 +492,14 @@ export function useEditorState() {
         // 存储不可用按无标记处理
       }
       if (pending) {
+        if (!isSupabaseConfigured()) {
+          setDraftInfo(info);
+          return;
+        }
+        // SOP-3X-11：StrictMode 双跑守卫——ref 在同次 mount 的两次 setup 间存活，
+        // 第二次直接跳过（pending 链是副作用密集的全量落库，双跑 = 双 insert）
+        if (pendingSaveRunRef.current) return;
+        pendingSaveRunRef.current = true;
         (async () => {
           const supabase = createClient();
           const {
@@ -543,7 +565,11 @@ export function useEditorState() {
             }
             setDraftInfo(info); // 降级回确认条路径（草稿未动，可手动 Restore + Save 重试）
           }
-        })();
+        })().catch((error) => {
+          console.error("pending_save initialization failed:", error);
+          pendingSaveRunRef.current = false;
+          setDraftInfo(info);
+        });
         return;
       }
       setDraftInfo(info);

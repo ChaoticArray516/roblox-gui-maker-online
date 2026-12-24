@@ -29,41 +29,50 @@ function SignupForm() {
     setLoading(true);
     setError(null);
     setNotice(null);
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: `${getURL()}auth/callback?next=${encodeURIComponent(next)}&method=email` },
-    });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: `${getURL()}auth/callback?next=${encodeURIComponent(next)}&method=email` },
+      });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      // 若 Supabase 开启了邮箱确认，data.session 为 null，需提示查邮件
+      if (data.session === null) {
+        setNotice("Check your inbox to confirm your email, then log in.");
+        return;
+      }
+      // GA4-02: 会话已建立的真实注册才打 sign_up（待邮箱验证场景不打，避免虚高）
+      trackEvent("sign_up", { method: "email" });
+      // SOP-3V-10: /api/ 前缀的 next（checkout 回跳）必须整页跳转（同 login 页）
+      if (next.startsWith("/api/")) {
+        window.location.assign(next);
+        return;
+      }
+      router.push(next);
+      router.refresh();
+    } catch {
+      setError("Authentication is unavailable in this environment. Please try again later.");
+    } finally {
+      setLoading(false);
     }
-    // 若 Supabase 开启了邮箱确认，data.session 为 null，需提示查邮件
-    if (data.session === null) {
-      setNotice("Check your inbox to confirm your email, then log in.");
-      return;
-    }
-    // GA4-02: 会话已建立的真实注册才打 sign_up（待邮箱验证场景不打，避免虚高）
-    trackEvent("sign_up", { method: "email" });
-    // SOP-3V-10: /api/ 前缀的 next（checkout 回跳）必须整页跳转（同 login 页）
-    if (next.startsWith("/api/")) {
-      window.location.assign(next);
-      return;
-    }
-    router.push(next);
-    router.refresh();
   }
 
   async function handleOAuth(provider: "google" | "github") {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${getURL()}auth/callback?next=${encodeURIComponent(next)}&method=oauth`,
-      },
-    });
+    try {
+      const supabase = createClient();
+      await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${getURL()}auth/callback?next=${encodeURIComponent(next)}&method=oauth`,
+        },
+      });
+    } catch {
+      setError("Authentication is unavailable in this environment. Please try again later.");
+    }
   }
 
   return (

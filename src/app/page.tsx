@@ -131,7 +131,7 @@ const HOMEPAGE_FAQ = [
   },
   {
     q: "Is Roblox GUI Maker free?",
-    a: "Yes — the Free plan includes the full visual editor, all free templates, and 50 AI generation credits every month. The Pro plan adds unlimited credits and premium templates.",
+    a: "Yes — the Free plan includes the full visual editor, Luau export, all 13 free templates, and 50 AI generation credits every month. The Pro plan adds unlimited AI generations and priority email support.",
   },
   {
     q: "How does the Luau export work?",
@@ -163,7 +163,7 @@ const HOMEPAGE_FAQ = [
   },
   {
     q: "Can I use the generated GUIs in commercial Roblox games?",
-    a: "Yes. GUIs you generate or build with the editor are yours to use in any Roblox game, including ones that earn Robux through gamepasses, developer products, or Premium payouts. The Free and Pro plans both grant full commercial usage rights — the Pro plan only adds unlimited AI credits and premium templates.",
+    a: "Yes. GUIs you generate or build with the editor are yours to use in any Roblox game, including ones that earn Robux through gamepasses, developer products, or Premium payouts. The Free and Pro plans both grant full commercial usage rights — the Pro plan only adds unlimited AI generations and priority email support.",
   },
 ];
 

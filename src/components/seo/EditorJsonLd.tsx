@@ -41,7 +41,7 @@ export function EditorJsonLd() {
           name: "Is the web editor free to try?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. The Free plan includes the full drag-and-drop editor and 50 AI generation credits per month. You only need a Pro plan if you want unlimited AI generations and premium templates.",
+            text: "Yes. The Free plan includes the full drag-and-drop editor and 50 AI generation credits per month. You only need a Pro plan if you want unlimited AI generations and priority email support.",
           },
         },
         {
@@ -65,7 +65,7 @@ export function EditorJsonLd() {
           name: "Are there limits on AI generation?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Free plans receive 50 AI generation credits per month. Pro plans get unlimited generations and advanced code logic generation.",
+            text: "Free plans receive 50 AI generation credits per month. Pro plans get unlimited AI generations and priority email support.",
           },
         },
         {

@@ -100,8 +100,11 @@ function check(name, pass, detail) {
 }
 
 function fetchSync(url) {
-  // Node 18+ 内置 fetch
-  return fetch(url).then((r) => r.text());
+  // Node 18+ 内置 fetch；软 404/500 不得进入标签检查
+  return fetch(url).then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
+    return r.text();
+  });
 }
 
 function readSrc(rel) {
@@ -187,19 +190,16 @@ async function main() {
   // ---- HTML 抓取类检查（需服务器）----
   let serverUp = false;
   try {
-      await fetch(BASE_URL, { method: "HEAD" });
-    serverUp = true;
+    const response = await fetch(BASE_URL, { method: "HEAD" });
+    serverUp = response.ok;
   } catch {
     serverUp = false;
   }
 
   if (!serverUp) {
-    console.log("⚠️  服务器未运行，跳过 HTML 抓取类检查（1/2/5）。\n");
+    console.error("❌ 服务器未运行或返回错误状态，HTML 检查不能跳过。\n");
     printResults();
-    console.log(
-      `\n${violations === 0 ? "✅ 源码类检查通过" : "❌ 有违规"}（HTML 类未跑，请先 pnpm start）`,
-    );
-    process.exit(violations === 0 ? 0 : 1);
+    process.exit(1);
   }
 
   // 检查 1/2/5: 抓取每页 HTML

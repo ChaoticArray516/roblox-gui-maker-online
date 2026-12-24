@@ -13,12 +13,12 @@ const DEFAULT_FAQ_ITEMS: FAQItem[] = [
   {
     question: "What is Roblox GUI Maker?",
     answer:
-      "Roblox GUI Maker is an AI-powered online tool that helps you create game user interfaces without coding. It combines a drag-and-drop visual editor, AI code generation, a planned Figma-to-Studio import feature, and a template marketplace into one platform. A Roblox Studio plugin is also planned.",
+      "Roblox GUI Maker is an AI-powered online tool that helps you create game user interfaces without coding. It combines a drag-and-drop visual editor, AI code generation, a planned Figma-to-Studio import feature, and a free template library into one platform. A Roblox Studio plugin is also planned.",
   },
   {
     question: "Is Roblox GUI Maker free?",
     answer:
-      "Yes, there is a free tier that includes the full drag-and-drop editor, 50 AI generation credits per month, clean Luau export, and access to the free template library. The Pro plan at $9.99/month removes the limits and adds premium templates and advanced features.",
+      "Yes, there is a free tier that includes the full drag-and-drop editor, 50 AI generation credits per month, clean Luau export, and access to all 13 free templates. The Pro plan at $9.99/month includes everything in Free, unlimited AI generations, and priority email support. All 13 templates are free.",
   },
   {
     question: "How does the AI code generation work?",
@@ -43,7 +43,7 @@ const DEFAULT_FAQ_ITEMS: FAQItem[] = [
   {
     question: "Can I sell the GUIs I create with Roblox GUI Maker?",
     answer:
-      "Yes! GUIs you create with the free tier or Pro plan are yours to use in any commercial Roblox game. Templates purchased from the marketplace have their own license terms — check each template's license before redistributing.",
+      "Yes! GUIs you create with the free tier or Pro plan are yours to use in any commercial Roblox game. All 13 free templates are also licensed for commercial use in your own games, but you may not redistribute or resell the templates themselves.",
   },
   {
     question: "Do I need to know Luau scripting to use Roblox GUI Maker?",
@@ -53,7 +53,7 @@ const DEFAULT_FAQ_ITEMS: FAQItem[] = [
   {
     question: "What's your refund policy?",
     answer:
-      `Pro subscriptions come with a 14-day money-back guarantee. Email ${SUPPORT_EMAIL} within 14 days of your first charge and we'll issue a full refund — no questions asked. Marketplace template purchases are also eligible for a 14-day refund if the template is broken or significantly differs from its description.`,
+      `Pro subscriptions come with a 14-day money-back guarantee. Email ${SUPPORT_EMAIL} within 14 days of your first charge and we'll issue a full refund — no questions asked.`,
   },
 ];
 

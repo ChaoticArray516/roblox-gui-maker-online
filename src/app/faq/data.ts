@@ -47,21 +47,21 @@ export const FAQ_ENTRIES: FAQEntry[] = [
     category: "Pricing",
     question: "Is Roblox GUI Maker free?",
     capsule:
-      "Yes - the free tier includes the editor, 50 AI generation credits per month, Luau export, and the public template library. Pro will cost $9.99 per month when it launches, adding unlimited generations and premium templates. No credit card is required to start.",
+      "Yes - the free tier includes the editor, 50 AI generation credits per month, Luau export, and all 13 templates at no cost. Pro is $9.99 per month and adds unlimited AI generations and priority email support. No credit card is required to start.",
     source: "Internal: /pricing page + FREE_PLAN constant",
   },
   {
     category: "Pricing",
     question: "Can I sell the GUIs I create with Roblox GUI Maker?",
     capsule:
-      "Yes. Anything you build is yours to use in commercial Roblox games, including ones that earn Robux through gamepasses or developer products. Marketplace templates carry their own license, so check the template page before reselling or bundling a paid template into your game.",
+      "Yes. Anything you build is yours to use in commercial Roblox games, including ones that earn Robux through gamepasses or developer products. All 13 free templates can also be used in commercial games, but you may not resell or redistribute the template source code itself.",
     source: "Internal: FREE_PLAN/PRO_PLAN commercial usage terms",
   },
   {
     category: "Pricing",
     question: "What's your refund policy?",
     capsule:
-      `Pro subscriptions come with a 14-day money-back guarantee. Email ${SUPPORT_EMAIL} within 14 days of your first charge for a full refund. Marketplace templates can also be refunded within 14 days if the template is broken or materially different from its listing. No credit card is needed to try the free tier.`,
+      `Pro subscriptions come with a 14-day money-back guarantee. Email ${SUPPORT_EMAIL} within 14 days of your first charge for a full refund. All 13 templates are free and never require a purchase. No credit card is needed to try the free tier.`,
     source: "Internal: refund policy + /pricing FAQ",
   },
   {

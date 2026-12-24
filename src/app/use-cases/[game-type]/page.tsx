@@ -4,6 +4,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, UseCaseDetailJsonLd, buildPageOpenGraph } from "@/components/seo";
+import { FAQAccordion } from "@/components/content";
 import { SITE_URL } from "@/lib/site-config";
 import { USE_CASES, USE_CASE_SLUGS, type UseCaseSlug } from "./data";
 
@@ -20,12 +21,12 @@ export async function generateMetadata({
   const uc = USE_CASES[slug as UseCaseSlug];
   if (!uc) return {};
   return {
-    title: uc.h1,
+    title: uc.metaTitle ?? uc.h1,
     description: uc.description,
     alternates: { canonical: `/use-cases/${uc.slug}` },
     ...buildPageOpenGraph({
       url: `/use-cases/${uc.slug}`,
-      title: uc.h1,
+      title: uc.metaTitle ?? uc.h1,
       description: uc.description,
     }), // SOP-3W-02
   };
@@ -50,6 +51,7 @@ export default async function UseCaseDetailPage({
           description={uc.description}
           steps={uc.steps}
           relatedTemplates={uc.relatedTemplates.map((p) => `${SITE_URL}${p}`)}
+          faqs={uc.faqs}
         />
       </head>
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-24">
@@ -69,7 +71,7 @@ export default async function UseCaseDetailPage({
         <p className="text-base leading-7 text-text-muted">{uc.intro}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/editor" className={cn(buttonVariants({ size: "lg" }))}>
-            Build This HUD in Our Editor
+            {uc.primaryCtaLabel ?? "Build This HUD in Our Editor"}
           </Link>
           <Link
             href="/templates"
@@ -146,6 +148,33 @@ export default async function UseCaseDetailPage({
           ))}
         </ul>
       </section>
+
+      {uc.faqs && (
+        <section>
+          <h2 className="font-display text-2xl font-semibold text-text">Frequently asked questions</h2>
+          <div className="mt-4">
+            <FAQAccordion items={uc.faqs} injectSchema={false} />
+          </div>
+        </section>
+      )}
+
+      {uc.internalLinks && (
+        <section>
+          <h2 className="font-display text-2xl font-semibold text-text">Related resources</h2>
+          <ul className="mt-4 flex flex-col gap-2">
+            {uc.internalLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="text-cyan-accent hover:underline underline-offset-2"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-glass-border bg-surface-raised p-8 text-center">
         <h2 className="font-display text-2xl font-semibold text-text">

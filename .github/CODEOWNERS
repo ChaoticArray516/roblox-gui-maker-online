@@ -1,0 +1,29 @@
+# Payment, entitlements and financial data require owner review.
+/src/app/api/checkout/ @ChaoticArray516
+/src/app/api/webhooks/ @ChaoticArray516
+/src/app/api/portal/ @ChaoticArray516
+/src/app/api/ai/generate/ @ChaoticArray516
+/src/app/dashboard/billing/ @ChaoticArray516
+/src/components/dashboard/useOverview.ts @ChaoticArray516
+/src/lib/creem.ts @ChaoticArray516
+/src/lib/credits.ts @ChaoticArray516
+/src/lib/constants.ts @ChaoticArray516
+/src/lib/supabase/ @ChaoticArray516
+/supabase/ @ChaoticArray516
+
+# UPG-15 measurement surfaces require owner review before production release.
+/src/app/page.tsx @ChaoticArray516
+/src/app/templates/ @ChaoticArray516
+/src/app/use-cases/ @ChaoticArray516
+/src/app/sitemap.ts @ChaoticArray516
+/src/components/home/ @ChaoticArray516
+/src/components/seo/ @ChaoticArray516
+/src/lib/og-pages.ts @ChaoticArray516
+/src/lib/templates.ts @ChaoticArray516
+
+# The protection rules themselves require owner review.
+/AGENTS.md @ChaoticArray516
+/.github/CODEOWNERS @ChaoticArray516
+/tests/unit/critical-contracts.test.ts @ChaoticArray516
+/tests/unit/webhook-date.test.ts @ChaoticArray516
+/tests/unit/billing-access.test.ts @ChaoticArray516

@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "22.12"
+          node-version: "24"
           cache: pnpm
 
       - name: Install
@@ -32,14 +32,26 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Content checks
+        run: pnpm content-check && pnpm faq-jsonld
+
+      - name: Unit and API tests
+        run: pnpm test:unit
+
       - name: Build
         run: pnpm build
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Browser and environment tests
+        run: pnpm test:e2e && pnpm test:env
 
       # rendering-audit 需要运行中的生产服务器抓取 HTML
       - name: Start prod preview
         run: pnpm start -p 3100 &
       - name: Wait for server
-        run: npx wait-on http://localhost:3100 -t 60000
+        run: node -e "const deadline=Date.now()+60000; (async()=>{while(Date.now()<deadline){try{const r=await fetch('http://localhost:3100');if(r.ok)process.exit(0)}catch{} await new Promise(r=>setTimeout(r,1000))}process.exit(1)})()"
       - name: Rendering audit
         run: BASE_URL=http://localhost:3100 pnpm rendering-audit
 

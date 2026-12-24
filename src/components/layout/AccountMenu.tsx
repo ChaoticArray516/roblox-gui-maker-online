@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/env";
 import { currentPathAsNext } from "@/lib/auth-next";
 
 /**
@@ -19,17 +21,31 @@ import { currentPathAsNext } from "@/lib/auth-next";
  */
 export function AccountMenu() {
   const [loggedIn, setLoggedIn] = useState(false);
-  // SOP-3U-04: SSR 期 window 不可用（href 会退化为 /dashboard 兜底），
-  // mount 后用真实路径刷新 href；onClick 点击时现算（双保险）。
+  // SOP-3X-13 P1-3：实测修正版——施工图原案（useState 惰性初始化带参）在 SSR 页不成立：
+  // ① React hydration 不打补丁不匹配的属性，SSR 裸链永久残留；
+  // ② 惰性初值与 mount effect 同值 → setState bail-out，DOM 永不更新（fiber 实测定案）。
+  // 因此回到「SSR 裸链 + effect 落参」 proven 路径，并加 pathname 依赖：
+  // AccountMenu 随 layout 跨页存活，[] 依赖会在客户端导航后留下陈旧 next——
+  // pathname 变化即重算（中键新开 tab/右键复制在导航后仍拿到当前页回跳）。
+  // onClick 点击时现算保留（最终兜底），三保险。
+  const pathname = usePathname();
   const [loginHref, setLoginHref] = useState("/auth/login");
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setLoggedIn(!!user);
-    });
     setLoginHref(`/auth/login?next=${encodeURIComponent(currentPathAsNext())}`);
-  }, []);
+    if (!isSupabaseConfigured()) {
+      setLoggedIn(false);
+      return;
+    }
+    const supabase = createClient();
+    supabase.auth.getUser()
+      .then(({ data: { user } }) => {
+        setLoggedIn(!!user);
+      })
+      .catch(() => {
+        setLoggedIn(false);
+      });
+  }, [pathname]);
 
   async function handleSignOut() {
     const supabase = createClient();

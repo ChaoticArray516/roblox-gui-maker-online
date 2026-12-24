@@ -17,25 +17,29 @@ interface ProjectRow {
 export default function DashboardProjectsPage() {
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
 
   const load = useCallback(async () => {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("projects")
+        .select("id, name, slug, updated_at")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false });
+      setProjects((data as ProjectRow[] | null) ?? []);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    } finally {
       setLoading(false);
-      return;
     }
-    const { data } = await supabase
-      .from("projects")
-      .select("id, name, slug, updated_at")
-      .eq("user_id", user.id)
-      .order("updated_at", { ascending: false });
-    setProjects((data as ProjectRow[] | null) ?? []);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -44,17 +48,25 @@ export default function DashboardProjectsPage() {
 
   async function handleRename(id: string) {
     if (!editName.trim()) return;
-    const supabase = createClient();
-    await supabase.from("projects").update({ name: editName.trim() }).eq("id", id);
-    setEditingId(null);
-    load();
+    try {
+      const supabase = createClient();
+      await supabase.from("projects").update({ name: editName.trim() }).eq("id", id);
+      setEditingId(null);
+      await load();
+    } catch {
+      setLoadError(true);
+    }
   }
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this project? This cannot be undone.")) return;
-    const supabase = createClient();
-    await supabase.from("projects").delete().eq("id", id);
-    load();
+    try {
+      const supabase = createClient();
+      await supabase.from("projects").delete().eq("id", id);
+      await load();
+    } catch {
+      setLoadError(true);
+    }
   }
 
   return (
@@ -71,7 +83,9 @@ export default function DashboardProjectsPage() {
         </Link>
       </header>
 
-      {loading ? (
+      {loadError ? (
+        <p className="text-text-muted">Could not load projects.</p>
+      ) : loading ? (
         <p className="text-text-muted">Loading…</p>
       ) : projects.length === 0 ? (
         <div className="rounded-2xl border border-glass-border bg-surface p-8 text-center">

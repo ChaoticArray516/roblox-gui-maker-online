@@ -5,10 +5,12 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getProPeriodLabel, PRO_PLAN } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 
 interface BillingData {
   plan: "Free" | "Pro";
+  creditsRemaining: number | null;
   status: string | null;
   currentPeriodEnd: string | null;
 }
@@ -19,33 +21,36 @@ export default function DashboardBillingPage() {
 
   useEffect(() => {
     (async () => {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
+      try {
+        const supabase = createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("plan, credits_remaining")
+          .eq("id", user.id)
+          .single();
+        const { data: sub } = await supabase
+          .from("subscriptions")
+          .select("status, current_period_end")
+          .eq("user_id", user.id)
+          .eq("provider", "creem")
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        setData({
+          plan: (profile?.plan as "Free" | "Pro") ?? "Free",
+          creditsRemaining: profile?.credits_remaining ?? null,
+          status: sub?.status ?? null,
+          currentPeriodEnd: sub?.current_period_end ?? null,
+        });
+      } catch {
+        setData(null);
+      } finally {
         setLoading(false);
-        return;
       }
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("plan")
-        .eq("id", user.id)
-        .single();
-      const { data: sub } = await supabase
-        .from("subscriptions")
-        .select("status, current_period_end")
-        .eq("user_id", user.id)
-        .eq("provider", "creem")
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      setData({
-        plan: (profile?.plan as "Free" | "Pro") ?? "Free",
-        status: sub?.status ?? null,
-        currentPeriodEnd: sub?.current_period_end ?? null,
-      });
-      setLoading(false);
     })();
   }, []);
 
@@ -74,12 +79,17 @@ export default function DashboardBillingPage() {
             </p>
             {isPro && data.currentPeriodEnd && (
               <p className="mt-1 text-xs text-text-muted">
-                Renews {new Date(data.currentPeriodEnd).toLocaleDateString()}
+                {getProPeriodLabel(
+                  data.status,
+                  new Date(data.currentPeriodEnd).toLocaleDateString(),
+                )}
               </p>
             )}
             {!isPro && (
               <p className="mt-1 text-xs text-text-muted">
-                Free plan — 50 AI credits / month
+                {data.creditsRemaining === null
+                  ? "Free plan — 50 AI credits / month"
+                  : `Free plan — ${data.creditsRemaining} AI credits remaining this month`}
               </p>
             )}
           </div>
@@ -95,7 +105,7 @@ export default function DashboardBillingPage() {
               href="/pricing"
               className={cn(buttonVariants())}
             >
-              Upgrade to Pro
+              View Pro plans on our pricing page
             </Link>
           )}
         </div>
@@ -107,18 +117,10 @@ export default function DashboardBillingPage() {
             Pro — $9.99/month
           </h2>
           <ul className="mt-3 flex flex-col gap-1 text-sm text-text-muted">
-            <li>• Unlimited AI generations</li>
-            <li>• Premium template library</li>
-            <li>• Priority Figma → Roblox import</li>
-            <li>• Priority email support</li>
+            {PRO_PLAN.features.map((feature) => (
+              <li key={feature}>• {feature}</li>
+            ))}
           </ul>
-          <p className="mt-4 text-xs text-text-muted">
-            Pro subscriptions open soon. Join the waitlist on the{" "}
-            <Link href="/pricing" className="text-cyan-accent hover:underline">
-              pricing page
-            </Link>{" "}
-            to be notified.
-          </p>
         </div>
       )}
     </div>

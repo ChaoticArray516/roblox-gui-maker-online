@@ -30,6 +30,7 @@ import { useEffect, useRef, useState } from "react";
 import { useEditorContext } from "../context/EditorContext";
 import { type DeviceType } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/env";
 import { trackEvent } from "@/lib/analytics";
 import { currentPathAsNext } from "@/lib/auth-next";
 
@@ -61,10 +62,15 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
   const [nameDraft, setNameDraft] = useState("");
 
   useEffect(() => {
+    if (!isSupabaseConfigured()) return;
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUserId(user?.id ?? null);
-    });
+    supabase.auth.getUser()
+      .then(({ data: { user } }) => {
+        setUserId(user?.id ?? null);
+      })
+      .catch(() => {
+        setUserId(null);
+      });
   }, []);
 
   const showToast = (

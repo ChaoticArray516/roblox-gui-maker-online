@@ -31,7 +31,7 @@ export default function TermsPage() {
         <h1 className="font-display text-4xl font-semibold tracking-tight text-text">
           Terms of Service
         </h1>
-        <p>Last updated: August 2026</p>
+        <p>Last updated: December 2026</p>
       </header>
 
       <Section title="1. The Service">
@@ -56,11 +56,6 @@ export default function TermsPage() {
             until the end of the current paid period, and no further charges
             occur.
           </li>
-          <li>
-            <strong className="text-text">Premium templates ($9.99 one-time)</strong>{" "}
-            — individual template purchases grant lifetime access to that
-            template in your account.
-          </li>
         </ul>
         <p>
           Payments are processed by Creem. You are responsible for keeping your
@@ -77,9 +72,7 @@ export default function TermsPage() {
           >
             {SUPPORT_EMAIL}
           </a>{" "}
-          within 14 days of your first charge for a full refund. Template
-          purchases can be refunded within 14 days if the template is broken or
-          materially different from its description.
+          within 14 days of your first charge for a full refund.
         </p>
       </Section>
 
@@ -96,7 +89,7 @@ export default function TermsPage() {
         <p>
           Luau code and GUI layouts you create and export with the editor are
           yours — use them in your own Roblox projects freely, including
-          commercially. Purchased templates are licensed for use in your own
+          commercially. All free templates may be used in your own commercial
           Roblox projects; you may not redistribute or resell the templates
           themselves. The {SITE_NAME} website, editor, and brand remain our
           property.

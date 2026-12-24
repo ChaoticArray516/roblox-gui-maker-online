@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SITE_DEFAULT_OG_IMAGE } from "@/lib/site-config";
@@ -11,24 +11,26 @@ import "./globals.css";
 // 待 Phase 6 用户在 Vercel env 配置真实 ID 后自动启用。依据 SOP-3B-25。
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-const inter = Inter({
+const inter = localFont({
+  src: "../../public/fonts/inter-latin.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
-  preload: true,
   fallback: ["system-ui", "Arial"],
 });
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "../../public/fonts/geist-latin.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
   fallback: ["system-ui", "Arial"],
 });
 
-const jetBrainsMono = JetBrains_Mono({
+const jetBrainsMono = localFont({
+  src: "../../public/fonts/jetbrains-mono-latin.woff2",
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  weight: "100 800",
   display: "swap",
   fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
 });

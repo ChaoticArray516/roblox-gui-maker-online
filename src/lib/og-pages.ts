@@ -25,14 +25,14 @@ export const OG_PAGES: Record<string, OgPageEntry> = {
       "The Roblox GUI Maker web editor — drag and drop game UI on a visual canvas, then export clean Luau for Roblox Studio. Free, no login required.",
   },
   "/templates": {
-    title: "Free & Premium Roblox GUI Templates (Ready-to-Play)",
+    title: "Roblox GUI Templates: 13 Free UI Kits",
     description:
-      "Browse free and premium Roblox GUI templates: RPG inventories, FPS HUDs, shops, and more. Ready to drop into Studio.",
+      "Browse 13 free Roblox GUI templates with HUDs, inventories, shops and menus. Drag and drop each layout in the editor, then export clean Luau to Studio.",
   },
   "/pricing": {
     title: `${SITE_NAME} Pricing: Free & Pro Plans`,
     description:
-      "Compare Roblox GUI Maker Free and Pro plans. Free credits forever, unlimited Pro generations, and a Studio plugin alternative to Roblox built-in UI editor.",
+      "Compare Roblox GUI Maker Free and Pro plans. Get 50 free AI credits monthly, all 13 templates free, and unlimited AI generations with Pro.",
   },
   "/compare": {
     title: `Roblox GUI Maker Comparisons | ${SITE_NAME}`,
