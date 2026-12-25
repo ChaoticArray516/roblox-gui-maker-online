@@ -5,6 +5,7 @@
  * 由 src/app/editor/page.tsx 渲染（T2 接线）。
  */
 
+import { EDITOR_FAQ } from "@/app/editor/faq-data";
 import { SITE_URL, SITE_NAME } from "@/lib/site-config";
 import { JsonLd } from "./JsonLd";
 
@@ -35,48 +36,14 @@ export function EditorJsonLd() {
     },
     {
       "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "Is the web editor free to try?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. The Free plan includes the full drag-and-drop editor and 50 AI generation credits per month. You only need a Pro plan if you want unlimited AI generations and priority email support.",
-          },
+      mainEntity: EDITOR_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
         },
-        {
-          "@type": "Question",
-          name: "Do I need Roblox Studio to use the editor?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "No — you can build and preview GUIs entirely in the browser. You only need Roblox Studio when you are ready to paste the exported Luau code. A Studio plugin for one-click import is planned.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What format does the export use?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "The editor exports clean Luau code that creates ScreenGui, Frame, TextLabel, TextButton, ImageLabel, and other Roblox GUI objects with proper Scale/Offset values. Copy it into StarterGui or import via the Studio plugin.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Are there limits on AI generation?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Free plans receive 50 AI generation credits per month. Pro plans get unlimited AI generations and priority email support.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How do I install the Studio plugin?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "The Studio plugin is currently on the waitlist. Visit roblox-gui-maker.online/plugin and click Join Plugin Waitlist. We'll email you as soon as it passes Roblox Creator Marketplace review.",
-          },
-        },
-      ],
+      })),
     },
     {
       "@type": "HowTo",

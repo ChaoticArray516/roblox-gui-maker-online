@@ -1,0 +1,25 @@
+-- Job Horror Shift Monitor (T08) - Client LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: local UI state only; anomaly spawning, flag validation and scoring belong to your server scripts.
+-- Config: HOLD_DURATION = 1.2 (seconds to hold the anomaly flag button).
+-- Config: COOLDOWN_DURATION = 5 (seconds before another flag hold can start).
+-- Config: UNDO_WINDOW = 4 (seconds in which the last local flag can be undone).
+-- Config: SHIFT_DURATION = 300 (seconds for the running shift countdown).
+-- Config: NARROW_WIDTH = 640 (viewport width in px that auto-enables the compact sidebar).
+-- Public interface: ScreenGui attribute "Grade" (string: S, A, B, C or D) restyles the grade panel live.
+-- Public interface: BindableEvent "ShiftMonitorCommand" child of the ScreenGui accepts external UI commands.
+-- Public interface: Fire("SetShiftState", state) where state is "entering", "running" or "ended".
+-- Public interface: Fire("SetTaskState", taskIndex, state) where state is "pending", "complete" or "skipped".
+-- Public interface: Fire("SetCollapsed", isCollapsed) forces or releases manual sidebar collapse.
+-- Local callbacks: Command "OnFlag" / "OnUndo" can be listened to by sibling scripts via a second BindableEvent.
+-- Public BindableEvent: "ShiftMonitorLocalEvent" (inside the ScreenGui) emits "Flag" or "Undo" for game scripts.
+-- Task row contract: each row tracks "pending" -> "complete" or "skipped" via Activated buttons.
+-- Anomaly hold contract: 1.2s hold sets anomalyFlagged=true (FLAGGED); early release cancels; cooldown blocks re-entry.
+-- Undo contract: Undo button restores the previous local task/highlight state only within UNDO_WINDOW.
+-- Shift clock contract: displays entering, running (MM:SS countdown) and ended phases without deciding outcomes.
+-- Grade contract: gradeStyle table maps each grade letter to a Color3 accent and stroke thickness.
+-- Layout contract: UDim2 scale+offset sizing, AnchorPoint top-right, CoreUISafeInsets, collapsible 0.82-height narrow rail.
+-- Cleanup contract: every RBXScriptConnection and task thread is disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn / task.wait / task.delay only; button actions use Activated where click-driven.
+-- Integration note: server scripts remain authoritative; UI timers never confirm an anomaly or award a grade.
+-- Dependencies: Roblox Players service only; no external packages, remotes or asset IDs required.

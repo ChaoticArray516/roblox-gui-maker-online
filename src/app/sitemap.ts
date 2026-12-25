@@ -18,6 +18,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site-config";
 import { TEMPLATES } from "@/lib/templates";
+import { PAID_TEMPLATES } from "@/lib/paid-template-catalog";
 import { POSTS } from "./blog/[slug]/data";
 import { DOCS } from "./docs/[slug]/data";
 import { GUIDES } from "./guides/[slug]/data";
@@ -68,6 +69,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
+    ...PAID_TEMPLATES.filter((p) => !TEMPLATES[p.slug]).map((p) => ({
+      url: `${SITE_URL}/templates/${p.slug}`,
+      lastModified: BUILD_TIME,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    { url: `${SITE_URL}/bundles/simulation-3-pack`, lastModified: BUILD_TIME, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/bundles/all-templates`, lastModified: BUILD_TIME, changeFrequency: "weekly", priority: 0.8 },
     ...mapRecords("/guides/", Object.values(GUIDES), "monthly", 0.7),
     ...mapRecords("/use-cases/", Object.values(USE_CASES), "monthly", 0.7),
     ...mapRecords("/blog/", Object.values(POSTS), "monthly", 0.7),

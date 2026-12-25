@@ -1,0 +1,25 @@
+-- P2P Safe Item Trading & Anti-Scam Escrow UI (T14) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: two-column trade UI, lock badges, countdown and decline/timeout flows; item validation and transfer MUST run on your server.
+-- Config: CONFIRM_COUNTDOWN = 3 (seconds of final countdown after both offers are locked; cancellable with Cancel).
+-- Config: TRADE_TIMEOUT_SECONDS = 180 (seconds of inactivity before the local UI shows a timeout banner and emits Timeout).
+-- Config: SLOTS_PER_SIDE = 6 (maximum item slots rendered in each offer column).
+-- Public BindableEvent: child "TradeEscrowCommand" of the ScreenGui accepts authoritative state pushes from your client bridge.
+-- Fire("SetOfferItems", "me" | "partner", itemsTable): items are {name=..., rarity="Common"|"Rare"|"Epic"|"Legendary"}; resets all locks.
+-- Fire("SetPartnerLock", isLocked) or Fire("SetLockState", myLocked, partnerLocked): authoritative lock flags from your server.
+-- Fire("SetPartnerName", displayName): sets partner column heading.
+-- Fire("EndTrade", outcome, reason): server-driven finish with outcome "completed" | "declined" | "timeout" | "cancelled" and reason text.
+-- Public output BindableEvent: child "TradeEscrowLocalEvent" emits intents for your server bridge (never moves items itself).
+-- Output "RequestLock" (isLocked) / "RequestUnlock": local player pressed Lock or Unlock; server validates and echoes SetLockState.
+-- Output "CancelConfirm": local player cancelled the confirmation countdown (cancel state also sent when countdown cancels).
+-- Output "RequestEscrowComplete": fired ONCE when confirmation countdown reaches 0; server must verify both locks and ownership.
+-- Output "Decline" and "Timeout" (reasonText): emitted on decline click or local inactivity timeout.
+-- Change-reset contract: SetOfferItems on EITHER side (or NotifyOfferChanged) calls resetLocks(), zeroing both lock flags and countdown.
+-- Two-step contract: Lock step sets lock flags; Confirm button is enabled (canConfirm) ONLY when myLocked and partnerLocked are both true.
+-- Countdown contract: confirmRemaining counts down locally for UI only; RequestEscrowComplete is a request, not proof of trade success.
+-- Layout contract: UDim2 sizing, ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false), rarity UIStroke borders.
+-- Input contract: Lock, Confirm, Cancel and Decline buttons all use Activated so mouse, touch and gamepad share behavior.
+-- Cleanup contract: all RBXScriptConnection objects and task threads are disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn/task.wait/task.delay only; properties are assigned before Parent via make().
+-- Dependencies: Roblox Players service only; no RemoteEvents, DataStores or item-moving code included.
+-- Public signature recap: Command SetOfferItems / SetLockState / SetPartnerLock / SetPartnerName / EndTrade.

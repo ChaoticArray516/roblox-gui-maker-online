@@ -1,8 +1,8 @@
 /**
- * SOP-3B-02: 首页 JSON-LD — @graph: WebSite + Organization + SoftwareApplication
+ * SOP-3B-02: 首页 JSON-LD — @graph: WebSite + Organization + SoftwareApplication (+ FAQPage)
  *
  * 内容依据 SEO_TECH_SPEC.md §1.1；所有 URL 用 SITE_URL 拼接，禁止硬编码域名。
- * 由 src/app/page.tsx 渲染（T2 接线）。
+ * 由 src/app/page.tsx 渲染（T2 接线）；FAQ 与页面 HOMEPAGE_FAQ 同源。
  */
 
 import {
@@ -12,7 +12,16 @@ import {
 } from "@/lib/site-config";
 import { JsonLd } from "./JsonLd";
 
-export function HomeJsonLd() {
+export interface HomeFaqItem {
+  readonly q: string;
+  readonly a: string;
+}
+
+export interface HomeJsonLdProps {
+  faqs?: readonly HomeFaqItem[];
+}
+
+export function HomeJsonLd({ faqs }: HomeJsonLdProps = {}) {
   const graph: Record<string, unknown>[] = [
     {
       "@type": "WebSite",
@@ -20,7 +29,7 @@ export function HomeJsonLd() {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "AI-powered Roblox GUI generator with drag-and-drop editor, Luau code generation, and a planned Figma-to-Studio import feature for Roblox developers.",
+        "Free Roblox GUI maker with a drag-and-drop editor, AI Luau code generation, 13 free templates, and planned Figma-to-Studio import.",
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en-US",
     },
@@ -43,7 +52,7 @@ export function HomeJsonLd() {
       "@id": `${SITE_URL}/#software`,
       name: SITE_NAME,
       description:
-        "AI-powered Roblox GUI maker — drag-and-drop editor, controllable AI Luau generation, planned Figma-to-Studio import, and one-click clean Luau export.",
+        "Free Roblox GUI maker — drag-and-drop editor, controllable AI Luau generation, 13 free templates, and clean Luau export.",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Windows, macOS, Web",
       url: SITE_URL,
@@ -56,15 +65,30 @@ export function HomeJsonLd() {
         "Drag-and-Drop GUI Builder with smart alignment",
         "AI Luau Script Generator from natural language prompts",
         "Free Roblox GUI maker with 50 AI credits per month",
-        "No-code Roblox GUI creator - design visually without Luau",
+        "13 free Roblox GUI templates with starter Luau logic",
+        "Clean Luau export for Roblox Studio StarterGui",
         "Planned: Figma to Roblox Studio import",
-        "Free template library with 13 pre-built UI components",
         "Planned: Roblox Studio plugin for direct asset sync",
       ],
       browserRequirements:
         "Requires JavaScript. Chrome, Firefox, Edge, or Safari.",
     },
   ];
+
+  if (faqs && faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faqpage`,
+      mainEntity: faqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    });
+  }
 
   return <JsonLd data={graph} id="home-jsonld" />;
 }

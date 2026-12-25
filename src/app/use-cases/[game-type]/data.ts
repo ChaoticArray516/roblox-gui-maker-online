@@ -31,9 +31,12 @@ export interface UseCaseData {
   designTips: string[];
   relatedTemplates: string[];
   metaTitle?: string;
+  metaDescription?: string;
   faqs?: { question: string; answer: string }[];
   internalLinks?: { href: string; label: string }[];
   primaryCtaLabel?: string;
+  primaryCtaHref?: string;
+  secondaryCtaLabel?: string;
 }
 
 export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
@@ -41,7 +44,6 @@ export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
     slug: "simulator-hud",
     modifiedAt: "2026-07-19",
     gameType: "Simulator",
-    h1: "Design the Perfect Simulator UI for Your Roblox Game",
     description:
       "A simulator HUD needs click counters, rebirth badges, pet counts, and currency labels - all readable on mobile while the player spams clicks.",
     intro:
@@ -64,20 +66,20 @@ export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
     ],
     bodySections: [
       {
-        heading: "Why simulator HUDs need Scale over Offset",
-        body: "Simulator players are almost always on phones, and phone aspect ratios range from 16:9 to 21:9. If you size your click button with Offset (pixel values), it will look tiny on a 6.7-inch phone and huge on a 5.4-inch one. Scale sizes the button as a percentage of the screen, so it stays proportional. Anchor the button to the bottom-center or bottom-right, set its AnchorPoint to (0.5, 1), and use a Size like {0.4, 0, 0.12, 0}. The button will land in the thumb zone on every device.",
+        heading: "What to put in a simulator UI at minimum",
+        body: "A working simulator HUD needs five elements before anything decorative: a large click button in a thumb-friendly zone, currency and click counters in a quiet corner, a compact rebirth badge, a short strip of equipped pet icons, and pop-number feedback on each tap. Keep the center of the screen empty for gameplay and reserve corners for persistent numbers. Size every element with Scale rather than fixed Offset pixels so the button and labels hold their proportions from a small phone to a wide monitor. Use a monospace font for counters so changing digits do not shift neighboring labels sideways.",
       },
       {
-        heading: "Making clicks feel instant",
-        body: "The single biggest UX mistake in simulator HUDs is waiting for the server before updating the counter. Network round-trip adds 50 to 200 milliseconds of lag, and at 10 clicks per second that means the counter is always behind the player's finger. The fix is optimistic updates: increment the local counter immediately, fire the RemoteEvent to the server, and let the server reconcile. If the server rejects a click (cooldown, cheat detection), it sends a correction and you snap the counter back. The player never sees lag.",
+        heading: "Step-by-step: building the layout",
+        body: "Start by anchoring the click button in the bottom-right thumb zone with AnchorPoint at (0.5, 1) and a Scale-based Size such as {0.4, 0, 0.12, 0}, then add a UIListLayout stack of currency counters at the top-left. Build the rebirth badge as a compact card showing current tier and next cost, and place equipped pets in a horizontal ScrollingFrame using UIGridLayout with a fixed cell size. Wire each control to its RemoteEvent, give buttons a UICorner and UIGradient for clear affordance, and finish by testing at a 375px phone width in the editor preview to confirm nothing overlaps.",
       },
       {
-        heading: "Rebirth UI patterns that convert",
-        body: "Rebirth is your main monetization lever, so the rebirth panel has to sell it. Show the current rebirth count, the permanent multiplier it grants, and the next reward threshold. Use a progress bar that fills as the player approaches the next rebirth cost. When they can afford it, pulse the rebirth button with a TweenService scale animation. Do not hide the rebirth panel behind a menu - put a compact badge in the HUD that opens the full panel on tap. Players who see the rebirth progress constantly are more likely to grind for it.",
+        heading: "Keeping the HUD instant on a slow connection",
+        body: "Do not make the counter wait for a server round trip before changing its label. Increment the displayed click count locally the moment input fires, then send a RemoteEvent to the server for the authoritative currency update. On a healthy connection the reconciliation value matches what you already rendered; on a laggy connection or rejected input, the server's reply becomes the new truth and corrects any drift. Drive pop numbers and the rebirth-ready pulse with TweenService on the client, because tweens run locally and keep animating even while packets are in flight.",
       },
       {
-        heading: "Pet strips and inventory previews",
-        body: "Equipped pets are status symbols in simulator games, so they belong in the HUD, not buried in a menu. A horizontal strip of 3 to 5 slots along the top or side of the screen shows what the player has equipped. Each slot is a small ImageLabel with a rarity-colored UICorner border. If the player has more pets than slots, show a '+N more' tile that opens the full inventory. Use UIGridLayout with a fixed cell size and padding so the strip stays neat on any screen width.",
+        heading: "Using the Simulator HUD template instead of building by hand",
+        body: "If you would rather start from working Luau than build every frame by hand, open the Simulator HUD template in the browser editor. It already lays out the click counter, rebirth badge, currency readout, and a compact pet counter with Scale sizing, immediate button feedback, and server-confirmed click totals. Recolor the counters, adjust the pet label, and export the client LocalScript straight into StarterGui, then connect the server RemoteEvents to your own economy. This guide is free, and every template it uses is free too.",
       },
     ],
     designTips: [
@@ -87,6 +89,19 @@ export const USE_CASES: Record<UseCaseSlug, UseCaseData> = {
       "Test your HUD on the slowest device you can find - simulator players are often on low-end phones.",
     ],
     relatedTemplates: ["/templates/simulator-hud", "/templates/shop-ui", "/templates/pet-shop"],
+    metaTitle: "Roblox Simulator UI Layout Guide | Free",
+    metaDescription:
+      "How to lay out a Roblox simulator HUD: thumb-zone click button, instant counters, rebirth badge, and a pet strip that reads on a phone screen.",
+    h1: "Roblox Simulator UI Layout Guide",
+    primaryCtaLabel: "Open the Simulator HUD template",
+    primaryCtaHref: "/editor?template=simulator-hud",
+    secondaryCtaLabel: "Browse Roblox templates",
+    internalLinks: [
+      { href: "/templates/simulator-hud", label: "Simulator HUD template" },
+      { href: "/templates", label: "Roblox templates" },
+      { href: "/guides/fix-gui-scaling", label: "fix Roblox GUI scaling" },
+      { href: "/", label: "Roblox GUI maker" },
+    ],
   },
   "fps-game-ui": {
     slug: "fps-game-ui",

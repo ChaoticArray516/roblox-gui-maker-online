@@ -1,0 +1,25 @@
+-- 3D Tactical Radial Weapon & Ability Wheel (T12) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: radial selection UI and callbacks only; weapon equip, ammo changes, cooldown authority and time scale belong to your scripts.
+-- Config: MAX_SLOTS = 8 (maximum number of radial slots; unused or unassigned icon slots show the EMPTY style).
+-- Config: WHEEL_RADIUS_PX = 185 (radius in pixels from screen center to slot centers; shrinks on narrow viewports).
+-- Config: SLOW_MO_ON_OPEN = true (whether opening requests slow-motion by default; toggleable via SetSlowMoEnabled).
+-- Public BindableEvent: child "RadialWheelCommand" of the ScreenGui accepts commands from your client scripts.
+-- Fire("OpenWheel", isOpen) or Fire("ToggleWheel"): opens or closes the radial wheel overlay.
+-- Fire("SetSlot", index, label, iconText, ammo, charge01, cooldownRatio01): configures one of the 8 slots (iconText "" renders EMPTY).
+-- Fire("SetAmmo", index, ammo, reserve): updates ammo readout for a slot (center hub shows selected slot ammo).
+-- Fire("SetCharge", index, charge01): updates charge percentage readout for a slot (0..1).
+-- Fire("SetCooldown", index, cooldownRatio01): sets cooldown sector arc (0 = ready, >0 = cooling and unselectable).
+-- Fire("SetSlowMoEnabled", enabled): turns the on-open slow-motion request on or off without changing game physics here.
+-- Public output BindableEvent: child "RadialWheelLocalEvent" fires "SlotConfirmed" (index, slotKey) and "TimeScaleRequest" (scaleNumber).
+-- Input contract (mouse): hold Tab to open, move mouse toward a sector to highlight, release Tab to confirm and close.
+-- Input contract (gamepad): hold ButtonL2 (or ButtonR2) to open, Thumbstick1/Thumbstick2 direction highlights a slot, release to confirm.
+-- Input contract (touch): tap a slot button (Activated) to highlight and immediately emit SlotConfirmed; Cancel button closes without choosing.
+-- Cooldown contract: slots with cooldownRatio > 0 light cooldownArcs sector segments and ignore selection until ratio reaches 0.
+-- Slow-mo contract: this script NEVER changes workspace physics; it emits TimeScaleRequest (0.25 or 1) and shows dimOverlay locally.
+-- Layout contract: UDim2 sizing, ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false), responsive ViewportSize scaling.
+-- Input contract: TextButtons use Activated; hold-release gestures use UserInputService.InputBegan / InputEnded.
+-- Cleanup contract: all RBXScriptConnection objects and task threads are disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn/task.wait/task.delay only; properties are assigned before Parent via make().
+-- Dependencies: Roblox Players and UserInputService services only; no remote calls or asset IDs included.
+-- Public signature recap: Command SetSlot / SetAmmo / SetCharge / SetCooldown / OpenWheel / SetSlowMoEnabled.

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site-config";
 import { Breadcrumb, DocsJsonLd, buildPageOpenGraph } from "@/components/seo";
 import { DOCS, DOC_SLUGS, type DocSlug } from "./data";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const doc = DOCS[slug as DocSlug];
   if (!doc) return {};
-  const title = `${doc.title} — Roblox GUI Maker Docs`;
+  const title = doc.metaTitle ?? `${doc.title} — Roblox GUI Maker Docs`;
   return {
     title,
     description: doc.description,
@@ -47,7 +48,13 @@ export default async function DocDetailPage({
   return (
     <>
       <head>
-        <DocsJsonLd headline={`${doc.title} — Roblox GUI Maker Docs`} description={doc.description} />
+        <DocsJsonLd
+          headline={doc.metaTitle ?? `${doc.title} — Roblox GUI Maker Docs`}
+          description={doc.description}
+          url={`${SITE_URL}/docs/${doc.slug}`}
+          id={`${SITE_URL}/docs/${doc.slug}#techarticle`}
+          dateModified={doc.modifiedAt}
+        />
       </head>
       <main className="mx-auto flex w-full max-w-6xl flex-1 gap-10 px-6 py-24">
         {/* SOP-3O-06: Sidebar 文档导航树（桌面显示，移动端隐藏，纯 CSS 无 JS） */}
@@ -84,6 +91,11 @@ export default async function DocDetailPage({
 
           <article className="mt-8 flex flex-col gap-6">
             <header className="space-y-3">
+              {doc.statusBadge && (
+                <span className="inline-flex items-center rounded-full border border-cyan-accent/40 bg-cyan-accent/10 px-3 py-1 text-xs font-medium text-cyan-accent">
+                  {doc.statusBadge}
+                </span>
+              )}
               <h1 className="font-display text-4xl font-semibold tracking-tight text-text">
                 {doc.title}
               </h1>

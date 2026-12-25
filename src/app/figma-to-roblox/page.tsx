@@ -52,12 +52,10 @@ export default function FigmaToRobloxPage() {
             Coming soon
           </p>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-text sm:text-5xl">
-            Convert Figma to Roblox Studio UI in One Click
+            Figma to Roblox UI Converter (Coming Soon)
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-text-muted">
-            The converter is not yet available. Join the waitlist to be notified
-            when automatic Figma layer-to-Roblox-GUI mapping, asset upload, and
-            Studio plugin import go live.
+            The converter is not yet available. This page shows the planned workflow and what exists today. Join the waitlist for a release notice, or build and export a GUI in the free browser editor.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
@@ -89,6 +87,9 @@ export default function FigmaToRobloxPage() {
               <li key={p}>• {p}</li>
             ))}
           </ul>
+          <p className="mt-5 text-sm text-text-muted">
+            The difficult part is not only moving pixels. A usable Roblox interface also needs a sensible instance hierarchy, readable text, input events, and sizes that survive different screens. Rebuilding those decisions by hand can introduce differences between the approved design and the playable UI. The planned converter is intended to reduce that repetitive work while leaving the generated Luau available for inspection and customization.
+          </p>
         </section>
 
         {/* Planned steps */}
@@ -114,6 +115,21 @@ export default function FigmaToRobloxPage() {
               </li>
             ))}
           </ol>
+          <p className="mt-4 text-sm text-text-muted">
+            The conversion and import stages are both planned. A future <Link href="/plugin" className="text-cyan-accent hover:underline">Roblox Studio plugin (coming soon)</Link> would handle the final placement into StarterGui after review. Until those pieces ship, this workflow is documentation of the intended behavior, not an available import service.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
+            What you can do in the browser editor today
+          </h2>
+          <p className="mt-3 text-text-muted">
+            You do not need to wait for automatic conversion to build the interface. Open the editor, choose a blank canvas or one of the <Link href="/templates" className="text-cyan-accent hover:underline">Roblox GUI templates</Link>, and recreate the layout with Frames, labels, buttons, images, and layout constraints. The canvas lets you tune Scale and Offset directly, so the result already uses Roblox sizing rules instead of approximating them from a screenshot.
+          </p>
+          <p className="mt-3 text-text-muted">
+            When the layout is ready, export a LocalScript and paste it into StarterGui, or choose a Client+Server bundle for interactions that need server validation. The <Link href="/script-generator" className="text-cyan-accent hover:underline">Roblox GUI script generator</Link> can also create an initial hierarchy from a plain-text description. Every exported line remains editable, which gives you a practical path from a design reference to a working Roblox UI today.
+          </p>
         </section>
 
         {/* Demo placeholder */}
@@ -122,9 +138,7 @@ export default function FigmaToRobloxPage() {
             Interactive demo coming soon
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-text-muted">
-            Upload a Figma file and watch the converter build the Roblox GUI in
-            real time. For now, open the editor to build from scratch or use a
-            template.
+            A future demo will let you inspect how frames, text, and image layers map to Roblox instances before exporting. For now, open the editor to build from scratch or use a template, then test the exported Luau in Studio at desktop and mobile sizes.
           </p>
           <Link
             href="/editor"

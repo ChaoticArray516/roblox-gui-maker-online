@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EditorShellLazy } from "@/components/editor/EditorShellLazy";
+import { EDITOR_FAQ } from "./faq-data";
 import { EditorJsonLd, buildPageOpenGraph } from "@/components/seo";
 import { OG_PAGES } from "@/lib/og-pages";
 
@@ -22,11 +23,11 @@ export const metadata: Metadata = {
 
 export default function EditorPage() {
   return (
-    <>
+    <div className="bg-ambient-mesh flex-1">
       <EditorJsonLd />
       <header className="mx-auto w-full max-w-6xl px-6 pt-6 pb-2">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
-          Build Your Roblox GUI Online - Drag, Drop, Done
+          Roblox UI Builder — Visual Drag-and-Drop GUI Editor
         </h1>
         <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
           <span>Compose ScreenGui layouts visually and export Luau.</span>
@@ -34,7 +35,7 @@ export default function EditorPage() {
             Browse templates
           </Link>
           <Link href="/plugin" className="text-cyan-accent hover:underline">
-            Studio plugin waitlist
+            Studio plugin (coming soon)
           </Link>
         </p>
       </header>
@@ -42,22 +43,22 @@ export default function EditorPage() {
       {/* SOP-3K-06: 静态 intro section 承载 export / preview / visual-editor 功能词 */}
       <section className="mx-auto w-full max-w-6xl px-6 pb-4">
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-glass-border bg-surface p-4">
+          <div className="glass-card rounded-xl p-4">
             <h2 className="font-display text-sm font-semibold text-text">Roblox GUI code export</h2>
             <p className="mt-1 text-xs text-text-muted">
               Export as a LocalScript, ModuleScript, Client+Server bundle,
-              project JSON, or a full ZIP. Paste into StarterGui and it just
-              works.
+              project JSON, or a full ZIP. Free export, no watermark. Paste into
+              StarterGui and it just works.
             </p>
           </div>
-          <div className="rounded-xl border border-glass-border bg-surface p-4">
+          <div className="glass-card rounded-xl p-4">
             <h2 className="font-display text-sm font-semibold text-text">Roblox UI preview tool</h2>
             <p className="mt-1 text-xs text-text-muted">
               Preview on Desktop, Tablet, and Mobile device frames before you
               export. Catch layout issues before they reach Studio.
             </p>
           </div>
-          <div className="rounded-xl border border-glass-border bg-surface p-4">
+          <div className="glass-card rounded-xl p-4">
             <h2 className="font-display text-sm font-semibold text-text">Roblox visual GUI editor</h2>
             <p className="mt-1 text-xs text-text-muted">
               Drag frames, buttons, and images onto a canvas. Scale, Offset,
@@ -75,6 +76,22 @@ export default function EditorPage() {
         </p>
       </noscript>
       <EditorShellLazy />
-    </>
+      <section className="mx-auto w-full max-w-4xl px-6 py-8" aria-labelledby="editor-faq-heading">
+        <h2 id="editor-faq-heading" className="font-display text-xl font-semibold text-text">
+          Editor questions
+        </h2>
+        <div className="mt-4 space-y-3">
+          {EDITOR_FAQ.map((item) => (
+            <details key={item.q} className="glass-card rounded-xl p-4">
+              <summary className="cursor-pointer font-medium text-text">{item.q}</summary>
+              <p className="mt-2 text-sm leading-6 text-text-muted">{item.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-4 text-sm text-text-muted">
+          Need unlimited AI generations? <Link href="/pricing" className="text-cyan-accent hover:underline">See Free &amp; Pro plans</Link>.
+        </p>
+      </section>
+    </div>
   );
 }

@@ -1,0 +1,25 @@
+-- Party Minigame Lobby, Map Vote & Spectate UI (T15) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: lobby cards, vote bars, round banner, spectate selector and room code display; room assignment, vote tally and round flow stay on your server.
+-- Config: DEFAULT_VOTE_SECONDS = 20 (optional map vote timer default; pass -1 to SetVoteOptions to hide timer).
+-- Public BindableEvent: child "PartyLobbyCommand" of the ScreenGui accepts authoritative state pushes from your client bridge.
+-- Fire("SetPlayers", list): list of { userId = number, name = string, ready = boolean, isHost = boolean }; builds playerCards.
+-- Fire("SetVoteOptions", optionsList, voteSecondsOrNil): optionsList of { id = string, name = string, votes = number }; builds mapOptions bars.
+-- Fire("SetVoteTimer", voteSeconds): updates optional vote countdown label (negative hides it).
+-- Fire("SetRoundState", currentRound, totalRounds, bannerText): sets round counter and optionally flashes transitionBanner.
+-- Fire("ShowBanner", text, durationSeconds): displays the transition banner for durationSeconds (default 3s).
+-- Fire("SetSpectateTargets", targetList): targetList of { userId = number, name = string } available for spectating.
+-- Fire("SetRoomCode", codeString): updates roomCodeBox text.
+-- Public output BindableEvent: child "PartyLobbyLocalEvent" emits UI intents for your own scripts.
+-- Output "ToggleReady" (localPlayerReadyIntent: boolean): fired when player toggles ready; server must validate and push SetPlayers.
+-- Output "CastVote" (mapId): fired on map card Activated; vote tally is NEVER incremented locally (server pushes SetVoteOptions).
+-- Output "SpectateTarget" (targetUserId, followEnabled): fired by FollowCamera button or target cycle while following.
+-- Output "CopyRoomCode" (roomCode): emitted when Copy is clicked; Roblox has no built-in clipboard API, so script also selects/highlights text.
+-- Layout contract: UDim2 sizing, ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false), responsive stacking.
+-- Input contract: ready, map vote, spectate prev/next/follow and room code copy buttons all use Activated.
+-- Timer contract: vote timer and transition banner hide use task threads cleaned up on Destroy; bannerToken prevents stale hides.
+-- Cleanup contract: all RBXScriptConnection objects and task threads are disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn/task.wait/task.delay only; properties are assigned before Parent via make().
+-- Dependencies: Roblox Players service only; camera follow and room/vote authority are left to integrator scripts (no CFrame changes).
+-- Public signature recap: Command SetPlayers / SetVoteOptions / SetVoteTimer / SetRoundState / ShowBanner / SetSpectateTargets / SetRoomCode.
+-- Event summary: LocalEvent emits ToggleReady, CastVote, SpectateTarget and CopyRoomCode only; no server calls are made by this UI.

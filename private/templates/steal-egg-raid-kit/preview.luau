@@ -1,0 +1,25 @@
+-- Steal-an-Egg Raid & Fuse UI Kit (T01) - editable LocalScript interface layer.
+-- Placement: StarterPlayerScripts or StarterGui as a LocalScript.
+-- Public scope: local HUD presentation only; theft, shield, fuse and basket rules stay on your server.
+-- Config: SHIELD_MAX = 100, SHIELD_CHARGE_RATE = 4 (local preview charge per second).
+-- Config: SHIELD_THRESHOLDS = { warning = 0.45, critical = 0.2 } (fraction of shield maximum).
+-- Config: BASKET_CAPACITY = 12 (default egg basket capacity).
+-- Config: PROXIMITY_DISTANCE = 28 (studs at which base/fuse proximity labels highlight).
+-- Config: THEFT_FLASH_DURATION = 1.6 (seconds of local red edge alert pulse).
+-- Public interface: BindableEvent "StealEggRaidKitCommand" child of the ScreenGui receives commands.
+-- Command: Fire("SetShield", current, maximum) updates bar ratio and threshold color.
+-- Command: Fire("SetShieldCharging", enabled) toggles local charge-rate preview (not server state).
+-- Command: Fire("SetFuseState", stageName, remainingSeconds, totalSeconds) renders fuse stage/progress.
+-- Command: Fire("SetFuseIcon", assetId) replaces the fuse icon slot ImageLabel.Image.
+-- Command: Fire("SetBasket", count, optionalCapacity) updates basket count and pops "+N Egg" feedback.
+-- Command: Fire("TriggerTheftAlert", directionVector3OrString) calls exposed triggerTheftAlert.
+-- Command: Fire("SetLandmarks", baseWorldPosition, fuseWorldPosition) sets proximity label targets.
+-- Exposed function: triggerTheftAlert(direction) accepts Vector3 direction or "north"/"south"/"east"/"west".
+-- Public interface: BindableEvent "StealEggRaidKitLocalEvent" emits "FuseRequested" for your RemoteEvent wrapper.
+-- Public interface: ScreenGui attributes BaseDistance and FuseDistance mirror the latest proximity readouts.
+-- Layout contract: responsive UDim2 scale sizing, ResetOnSpawn=false and CoreUISafeInsets screen bounds.
+-- Cleanup contract: all RBXScriptConnections and task threads disconnect/cancel on gui.Destroying.
+-- Input contract: interactive buttons use Activated (mouse, touch and gamepad); task library only.
+-- Studio note: local UI animations do not confirm theft, egg capacity, fuse completion or rewards.
+-- Server contract: forward only validated server payloads into StealEggRaidKitCommand from your wrapper.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.

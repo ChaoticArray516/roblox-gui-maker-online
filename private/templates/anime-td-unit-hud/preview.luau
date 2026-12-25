@@ -1,0 +1,25 @@
+-- Anime Tower Defense Unit Placement & Upgrade HUD (T11) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: UI selection, preview and confirmation intents only; placement, currency, upgrades and wave logic stay on your server.
+-- Config: DEFAULT_COOLDOWN = 3 (seconds used when a local cooldown duration is passed without a value).
+-- Config: SELL_CONFIRM_WINDOW = 3 (seconds the Sell / Withdraw two-step buttons stay armed).
+-- Public BindableEvent: child "TDCommand" of the ScreenGui accepts commands from your server-replicated client scripts.
+-- Fire("SetUnitState", slotIndex, cost, cooldownRemaining, placedCount, maxCount): updates deploy card cost and cooldown overlay.
+-- Fire("SetUpgradePreview", unitName, level, dmgNow, dmgNext, rngNow, rngNext): fills level and damage/range deltas.
+-- Fire("SetSelectedUnit", unitKey, rangeRadiusPx): highlights selected deploy card and shows the range preview circle.
+-- Fire("SetRangePreview", radiusPx, dropPointText): resizes the range preview circle and moves/labels the drop point.
+-- Fire("SetWaveState", currentWave, totalWaves, remainingEnemies, nextWaveSeconds): updates wave, alive enemy and countdown labels.
+-- Fire("SetSellEnabled", canSell, canWithdraw): enables or disables sell and withdraw buttons.
+-- Public output BindableEvent: child "TDLocalEvent" fires intents for your own functions; the server stays authoritative.
+-- Output "DeployUnit" (unitKey): user activated a deploy card whose local cooldown display has finished.
+-- Output "ConfirmUpgrade" (selectedUnitKey): user pressed the confirm upgrade button.
+-- Output "RequestSell" (selectedUnitKey) / "RequestWithdraw" (selectedUnitKey): fired only on the second confirming press.
+-- UI-only timer contract: nextWaveSeconds and cooldown overlays count down locally between Command pushes.
+-- Two-step confirm contract: first press arms Sell or Withdraw for SELL_CONFIRM_WINDOW; second press emits the intent.
+-- Layout contract: UDim2 scale+offset sizing, ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false).
+-- Responsive contract: deploy bar and side upgrade panel resize and stack when ViewportSize.X < NARROW_WIDTH.
+-- Input contract: every TextButton uses Activated so mouse, touch and gamepad selection share one path.
+-- Cleanup contract: all RBXScriptConnection objects and task threads are disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn/task.wait/task.delay only; properties are assigned before Parent via make().
+-- Integration note: forward TDLocalEvent payloads to your server RemoteEvent after your own checks; never trust client stats.
+-- Dependencies: Roblox Players service only; no external packages, asset IDs or RemoteEvents included.

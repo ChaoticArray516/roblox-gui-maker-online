@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useOverview } from "@/components/dashboard/useOverview";
+import DashboardBundleReturn, { shouldTrackProPurchase } from "@/components/dashboard/DashboardBundleReturn";
 import { trackEvent } from "@/lib/analytics";
 import { PRO_PLAN } from "@/lib/constants";
 
@@ -19,6 +20,7 @@ function PurchaseTracker() {
   const params = useSearchParams();
 
   useEffect(() => {
+    if (!shouldTrackProPurchase(params)) return;
     if (params.get("checkout") !== "success") return;
     if (sessionStorage.getItem("purchase_tracked")) return;
     sessionStorage.setItem("purchase_tracked", "1");
@@ -37,9 +39,14 @@ export default function DashboardOverviewPage() {
 
   // purchase 回跳捕获覆盖 loading / 异常 / 正常三分支
   const tracker = (
-    <Suspense fallback={null}>
-      <PurchaseTracker />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <PurchaseTracker />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DashboardBundleReturn />
+      </Suspense>
+    </>
   );
 
   if (loading) {

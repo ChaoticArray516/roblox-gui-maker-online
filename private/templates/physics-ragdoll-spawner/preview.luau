@@ -1,0 +1,25 @@
+-- Physics Sandbox & Ragdoll Spawner Menu (T04) - editable LocalScript parameter/spawn UI.
+-- Placement: StarterPlayerScripts or StarterGui as a LocalScript.
+-- Public scope: collects category/item/slider selections and emits intents; creates no physics instances.
+-- Config: CATALOG starts with three categories: "ragdoll", "prop" and "physics" (editable string arrays).
+-- Config: SLIDER_DEFS defines mass, gravity, force and size with min, max, step and initial value.
+-- Config: SPAWN_COOLDOWN = 1.5 (local click cooldown feedback; server validation remains authoritative).
+-- Config: NARROW_WIDTH = 760 (viewport width px at or below which panel behaves as a bottom drawer).
+-- Public interface: BindableEvent "PhysicsSpawnerCommand" child of the ScreenGui receives external commands.
+-- Command: Fire("AddItem", category, itemName) or Fire("RemoveItem", category, itemName) edits catalog UI.
+-- Command: Fire("SetSlider", key, value) sets mass/gravity/force/size after clamping to configured bounds.
+-- Command: Fire("SetSpawnState", state, reasonOrSeconds) with "ready", "cooldown" or "failed" updates feedback.
+-- Command: Fire("SetCollapsed", booleanOrNil) forces bottom-drawer collapse; nil restores responsive auto mode.
+-- Public interface: BindableEvent "PhysicsSpawnerLocalEvent" emits "SpawnRequested", payload table.
+-- Spawn payload: { category=..., item=..., mass=..., gravity=..., force=..., size=... } (no instance creation here).
+-- LocalEvent also emits "ClearRequested" for your own cleanup script/RemoteEvent wrapper if desired.
+-- Slider contract: minus/plus step buttons and clicking a track advance by each SLIDER_DEFS[key].step.
+-- Preset contract: SavePreset stores current parameters in memory; Preset1..3 RecallPreset buttons apply them.
+-- Presets are session-only UI values: no DataStore or persistent file writes occur in this template.
+-- Mobile contract: narrow screens start as a collapsible BottomDrawer; DrawerToggle expands/collapses it.
+-- Layout contract: UDim2 scale+offset positions, ResetOnSpawn=false, CoreUISafeInsets and Activated buttons.
+-- Cleanup contract: RBXScriptConnections disconnect and task threads cancel on gui.Destroying.
+-- Server contract: respond to SpawnRequested with your RemoteEvent, then push SetSpawnState back here.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.

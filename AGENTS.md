@@ -9,8 +9,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - UPG-F work must preserve the verified payment flow. Changes to `.github/CODEOWNERS` payment paths require explicit owner review and must not be bundled into unrelated homepage, editor UX or SEO changes.
 - `subscription.canceled` and `subscription.scheduled_cancel` retain Pro through the paid period. Only a succeeded `refund.created` with a canceled subscription maps to `expired` and immediate revocation.
-- Checkout blocks `active`, `trialing`, and future-paid `canceled` subscriptions. `expired` subscriptions must be allowed to create a new checkout. Legacy `templateSlug` purchases remain disabled.
-- `PRO_PLAN` has exactly three features: Everything in Free, Unlimited AI generations, Priority email support. All 13 templates remain free. Billing shows `Pro access ends` for paid-through cancellation and `Renews` for active subscriptions.
+- Checkout blocks `active`, `trialing`, and future-paid `canceled` subscriptions. `expired` subscriptions must be allowed to create a new checkout. Legacy bare `templateSlug` purchases remain disabled; UPG-E paid items use only `itemType=template&templateSlug=...` or `itemType=bundle&bundleSlug=...`, with server-side product and Pro-discount mapping.
+- `PRO_PLAN` has exactly three features: Everything in Free, Unlimited AI generations, Priority email support. All 13 original templates remain free; UPG-E adds 15 separate paid templates and two bundles without changing those free pages. Billing shows `Pro access ends` for paid-through cancellation and `Renews` for active subscriptions.
+- UPG-E paid source lives under `private/templates/` and is available only through the entitled download API. A succeeded full refund or any dispute revokes the whole order; a partial refund creates a `template_refund_reviews` row for manual review and does not revoke access automatically. Keep the Pro subscription refund path separate from one-time template purchases.
 - Run `tests/unit/critical-contracts.test.ts`, `tests/unit/webhook-date.test.ts`, and `tests/unit/billing-access.test.ts` after touching adjacent code. Before deployment, run `pnpm test:all` and `pnpm build`; staging verification must cover both ordinary cancellation and refund before any production payment-state change.
 
 # UPG-15 release lock

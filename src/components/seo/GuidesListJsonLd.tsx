@@ -12,8 +12,8 @@ export function GuidesListJsonLd() {
   const graph: Record<string, unknown>[] = [
     {
       "@type": "CollectionPage",
-      "@id": `${SITE_URL}/guides/#collection`,
-      name: "Roblox GUI Tutorials & Guides (2026)",
+      "@id": `${SITE_URL}/guides#collection`,
+      name: "Roblox GUI Guides & Tutorials",
       description:
         "A hub of in-depth Roblox GUI tutorials — fix GUI scaling, master UIListLayout & UIGridLayout, build draggable GUIs, and more.",
       url: `${SITE_URL}/guides`,

@@ -47,7 +47,8 @@ export default function TemplatesPage() {
       <head>
         <TemplatesListJsonLd faqs={TEMPLATES_HUB_FAQS} />
       </head>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-24">
+      <main className="bg-ambient-mesh flex-1">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-20">
         <header className="space-y-4">
           <h1 className="font-display text-4xl font-semibold tracking-tight text-text">
             Roblox GUI Templates
@@ -57,11 +58,14 @@ export default function TemplatesPage() {
             layouts in the editor, customize it, and export clean Luau.
           </p>
           <div>
-            <Link href="/editor" className={cn(buttonVariants({ size: "lg" }))}>
+            <Link
+              href="/editor"
+              className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary rounded-xl")}
+            >
               Open the editor
             </Link>
           </div>
-          <p className="max-w-2xl rounded-xl border border-cyan-accent/30 bg-surface-raised px-4 py-3 text-sm text-text">
+          <p className="glass-card max-w-2xl rounded-xl border-cyan-accent/30 px-4 py-3 text-sm text-text">
             <strong className="text-cyan-accent">Every template ships with
             REAL Luau logic</strong>{" "}
             — shop validation, inventory drag-and-drop, DataStore persistence —
@@ -90,9 +94,20 @@ export default function TemplatesPage() {
 
         <TemplateBrowser templates={templates} />
 
+        <section aria-labelledby="paid-bundles-heading" className="grid gap-4 sm:grid-cols-2">
+          <Link href="/bundles/simulation-3-pack" className="glass-card rounded-2xl p-6 transition-colors hover:border-cyan-accent/50">
+            <h2 id="paid-bundles-heading" className="font-display text-xl font-semibold text-text">Simulation 3-Template Bundle — $24.99</h2>
+            <p className="mt-2 text-sm text-text-muted">Three paid templates, one-time purchase. Preview each free before buying.</p>
+          </Link>
+          <Link href="/bundles/all-templates" className="glass-card rounded-2xl p-6 transition-colors hover:border-cyan-accent/50">
+            <h2 className="font-display text-xl font-semibold text-text">All 15 Paid Templates Bundle — $79.99</h2>
+            <p className="mt-2 text-sm text-text-muted">All 15 paid templates together, once. Pro members get 30% off, not free access.</p>
+          </Link>
+        </section>
+
         {/* SOP-C: 长内容枢纽 — 模板使用指南 + 分类速查（扩字数 + 长尾） */}
         <section className="mt-4 grid gap-10 lg:grid-cols-[2fr_1fr]">
-          <article className="prose prose-invert max-w-none rounded-2xl border border-glass-border bg-surface p-8">
+          <article className="glass-card prose prose-invert min-w-0 max-w-none rounded-2xl p-8 [&_code]:[overflow-wrap:anywhere]">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
               How to use these Roblox GUI templates in Studio
             </h2>
@@ -166,7 +181,7 @@ export default function TemplatesPage() {
           </article>
 
           <aside className="flex flex-col gap-6">
-            <div className="rounded-2xl border border-glass-border bg-surface p-6">
+            <div className="glass-card rounded-2xl p-6">
               <h3 className="font-display text-lg font-semibold text-text">
                 Browse by category
               </h3>
@@ -183,7 +198,7 @@ export default function TemplatesPage() {
                 <li>• Rewards — daily claim, streak counters</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-cyan-accent/30 bg-surface-raised p-6">
+            <div className="glass-card rounded-2xl border-cyan-accent/30 p-6">
               <h3 className="font-display text-lg font-semibold text-text">
                 Need a specific UI?
               </h3>
@@ -203,7 +218,7 @@ export default function TemplatesPage() {
         </section>
 
         {/* SOP-3K-07: screen-gui-generator section（P2 词：roblox screen gui generator） */}
-        <section className="rounded-2xl border border-glass-border bg-surface p-8">
+        <section className="glass-card rounded-2xl p-8">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
             Roblox ScreenGui generator
           </h2>
@@ -215,7 +230,7 @@ export default function TemplatesPage() {
           </p>
           <Link
             href="/editor"
-            className={cn(buttonVariants({ size: "lg" }), "mt-6")}
+            className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary mt-6 rounded-xl")}
           >
             Generate a ScreenGui
           </Link>
@@ -232,7 +247,7 @@ export default function TemplatesPage() {
             {TEMPLATES_HUB_FAQS.map((faq) => (
               <details
                 key={faq.question}
-                className="rounded-xl border border-glass-border bg-surface p-4"
+                className="glass-card rounded-xl p-4"
               >
                 <summary className="cursor-pointer font-medium text-text">
                   {faq.question}
@@ -244,7 +259,7 @@ export default function TemplatesPage() {
         </section>
 
         {/* CTA band */}
-        <section className="rounded-2xl border border-glass-border bg-surface-raised p-8 text-center">
+        <section className="glass-card-glow rounded-2xl p-8 text-center">
           <h2 className="font-display text-2xl font-semibold text-text">
             Need something custom?
           </h2>
@@ -254,7 +269,7 @@ export default function TemplatesPage() {
           </p>
           <Link
             href="/editor"
-            className={cn(buttonVariants({ size: "lg" }), "mt-6")}
+            className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary mt-6 rounded-xl")}
           >
             Open the editor
           </Link>
@@ -263,6 +278,7 @@ export default function TemplatesPage() {
             {" "}to generate a custom layout from a prompt.
           </p>
         </section>
+      </div>
       </main>
     </>
   );

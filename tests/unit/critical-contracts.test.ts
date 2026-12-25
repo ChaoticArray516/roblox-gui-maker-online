@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PRO_PLAN } from "../../src/lib/constants";
 import { TEMPLATES } from "../../src/lib/templates";
+import { PAID_TEMPLATES } from "../../src/lib/paid-template-catalog";
 
 const webhook = readFileSync("src/app/api/webhooks/creem/route.ts", "utf8");
 const checkout = readFileSync("src/app/api/checkout/route.ts", "utf8");
@@ -31,10 +32,23 @@ test("legacy template checkout stays closed", () => {
   assert(checkout.includes("Template purchases are no longer available."));
 });
 
-test("free templates and Pro entitlements stay canonical", () => {
+test("free templates, 15 paid templates and Pro entitlements stay canonical", () => {
   const templates = Object.values(TEMPLATES);
-  assert.equal(templates.length, 13);
-  assert(templates.every((template) => template.price === 0));
+  const freeTemplates = templates.filter((template) => template.price === 0);
+  const paidTemplates = templates.filter((template) => template.price > 0);
+  assert.equal(freeTemplates.length, 13);
+  assert(freeTemplates.every((template) => template.price === 0));
+  assert.equal(paidTemplates.length, 15);
+  assert.equal(templates.length, 28);
+  assert.deepEqual(
+    paidTemplates.map((template) => template.slug).sort(),
+    PAID_TEMPLATES.map((template) => template.slug).sort(),
+  );
+  for (const paid of PAID_TEMPLATES) {
+    const template = TEMPLATES[paid.slug];
+    assert.equal(template.price, paid.standardPriceCents / 100);
+    assert.equal(template.luauClientAsset, "");
+  }
   assert.equal(PRO_PLAN.priceUSD, 9.99);
   assert.deepEqual(PRO_PLAN.features, [
     "Everything in Free",

@@ -1,0 +1,25 @@
+-- Campfire Survival & Day-Night Tracker HUD (T07) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: local UI state only; day-night cycle, Lighting, campfire burn, temperature and inventory authority stay in your game scripts.
+-- Config: WARM_THRESHOLD = 0.65 (warmth ratio above which the bar uses the warm threshold style).
+-- Config: COLD_THRESHOLD = 0.35 (warmth ratio below which the bar uses the cold threshold style).
+-- Config: NARROW_WIDTH = 720 (viewport width in px that switches panels to the compact full-width arrangement).
+-- Public BindableEvent: child "CampfireCommand" of the ScreenGui accepts UI commands from your client scripts.
+-- Fire("SetDayPhase", phase, progressRatio01, dayNumber): phase is "day" or "night"; updates clock label, ring hand and DAY_COLORS/NIGHT_COLORS palette.
+-- Fire("SetCampfireFuel", fuelRatio01, extinguishSeconds): updates campfire fuel bar, current fuel percent and extinguish countdown text.
+-- Fire("SetWarmth", warmthRatio01, nearFire): updates warmth bar and nearFire-driven warming/cooling threshold styles.
+-- Fire("SetWoodCount", count): updates the wood icon+number slot (slot 1 of itemSlots).
+-- Fire("SetItemCount", slotIndex, count): updates any compact item slot (1=wood, 2=stone, 3=berries, 4=torch).
+-- Fire("SetNightWarning", isEnabled): switches the night warning on/off (screen edge darkening frames plus nightWarningLabel text).
+-- Local output BindableEvent: child "CampfireLocalEvent" of the ScreenGui emits events for your own game scripts.
+-- Event "PhaseChanged" (phase): fired locally when the displayed phase changes via SetDayPhase or the local preview button.
+-- Event "NightWarningToggled" (isEnabled): fired when the player clicks the warning switch button via Activated.
+-- Ring clock contract: phaseRing frame holds a rotating phaseHand driven by progressRatio01; no real-world or Lighting clock is touched.
+-- Fuel contract: extinguishSeconds is passed from outside and formatted as MM:SS for display only.
+-- Palette contract: DAY_COLORS and NIGHT_COLORS tables define accent, background and text Color3 values for day/night themes.
+-- Warning contract: nightEdgeFrames (4 edge strips) and nightWarningLabel share one Visible flag; buttons use Activated.
+-- Layout contract: UDim2 sizing, ScreenGui ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false).
+-- Cleanup contract: every RBXScriptConnection and task thread is disconnected/cancelled on gui.Destroying.
+-- Method contract: task.delay used only to refresh cached viewport composition; Instance properties set before Parent.
+-- Dependencies: Roblox Players service only; no RemoteEvents, Lighting writes or survival simulation included.
+-- Authority boundary: lighting transitions, hunger/cold damage and resource pickups stay with your authoritative scripts.

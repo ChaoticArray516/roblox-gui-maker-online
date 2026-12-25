@@ -1,0 +1,25 @@
+-- Sports Match Scoreboard & Stamina HUD (T09) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: local UI state only; scoring, match clock, overtime rules, stamina authority and skill cooldowns belong to your match scripts.
+-- Config: STAMINA_DRAIN_RATE = 0.28, STAMINA_REGEN_RATE = 0.22 (local bar preview rates per second; adjustable via SetStaminaRates).
+-- Config: BANNER_DURATION = 3 (seconds the goal banner stays on screen before sliding away).
+-- Config: NARROW_WIDTH = 720 (viewport width in px that auto-enables the compact top-strip scoreboard).
+-- Public BindableEvent: child "SportsMatchCommand" of the ScreenGui accepts UI commands from your client scripts.
+-- Fire("SetScoreboard", homeName, awayName, homeScore, awayScore, homeRounds, awayRounds): updates teams, scores, round wins and draw style.
+-- Fire("SetRoundTimer", secondsRemaining, isOvertime): updates timer text and overtime ("OVERTIME" badge) styling.
+-- Fire("SetTimerVisible", isVisible): hides or shows the round timer and overtime badge.
+-- Fire("SetStamina", ratio01) / Fire("SetStaminaRates", drainRate, regenRate): external stamina value and local preview rates.
+-- Fire("SetCooldown", slotIndex, remainingSeconds, totalSeconds): updates one of 4 cooldown pips and its ring sweep indicator (slotIndex 1..4).
+-- Fire("ShowGoalBanner", teamKey, detailText): slides the central goal banner in with homeColor (teamKey="home") or awayColor ("away").
+-- Fire("SetCompact", isCompactOrNil): forces or releases manual mobile compact mode (nil restores automatic viewport breakpoint).
+-- Local output BindableEvent: child "SportsMatchLocalEvent" emits "SkillPressed" (slotIndex) and "TimerVisibilityRequested" (isVisible).
+-- Scoreboard contract: when homeScore equals awayScore, isDraw becomes true and applies neutral draw styling to the score label.
+-- Cooldown contract: cooldownRings hold rotating ring hands driven only by remainingSeconds/totalSeconds passed from your script.
+-- Goal banner contract: TweenService slides goalBanner to center; ReducedMotion or re-trigger cancels the previous tween cleanly.
+-- Compact contract: applyLayout checks camera ViewportSize and compact override so mobile keeps a single top scoreboard strip.
+-- Stamina preview contract: local drain/regen loop only animates bar feedback between SetStamina pushes and never validates skills.
+-- Layout contract: UDim2 sizing, ScreenGui ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false).
+-- Cleanup contract: connections, task threads and tweens are disconnected/cancelled on gui.Destroying; buttons use Activated.
+-- Method contract: task.spawn/task.wait/task.delay only; Instance properties are assigned before setting Parent.
+-- Dependencies: TweenService and Players only; no RemoteEvents, server scoring or physics checks included.
+-- Authority boundary: skill availability, goal detection and overtime clock progression stay on your match scripts.

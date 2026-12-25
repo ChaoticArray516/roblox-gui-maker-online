@@ -156,7 +156,7 @@ export function ExportMenu({ guiName, clientCode, serverCode, jsonCode, elements
           className="absolute right-0 z-50 mt-1 w-52 rounded-lg border border-glass-border bg-surface shadow-lg"
         >
           <div className="border-b border-glass-border px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
-            Export Options
+            Export Options · Free
           </div>
           <div className="flex flex-col p-1">
             {items.map((item) => {

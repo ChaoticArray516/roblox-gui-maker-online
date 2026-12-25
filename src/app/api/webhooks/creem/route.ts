@@ -8,6 +8,12 @@ import {
 } from "@creem_io/webhook-types";
 import { getServiceClient } from "@/lib/supabase/service";
 import { PRODUCTS } from "@/lib/creem";
+import {
+  getCheckoutItemType,
+  handleTemplateCheckoutCompleted,
+  handleTemplateRevocation,
+  type WebhookServiceLike,
+} from "@/lib/creem-template-webhook";
 
 const SUBSCRIPTION_EVENTS = new Set<WebhookEventType>([
   "subscription.active",
@@ -51,7 +57,6 @@ async function applySubscriptionEvent(
 ) {
   const productId = typeof subscription.product === "string" ? subscription.product : subscription.product.id;
   if (productId !== PRODUCTS.PRO_MONTHLY) {
-    console.warn(`[Creem webhook] ignored non-Pro subscription product: ${productId}`);
     return;
   }
 
@@ -134,44 +139,63 @@ export async function POST(req: NextRequest) {
           eventCreatedAtIso,
           subscription,
         );
+      } else if (!subscription) {
+        await handleTemplateRevocation({
+          service: getServiceClient() as unknown as WebhookServiceLike,
+          eventId: event.id,
+          eventType: event.eventType,
+          eventCreatedAt: eventCreatedAtIso,
+          object: event.object,
+          reason: "refund",
+        });
       }
+    } else if (event.eventType === "dispute.created") {
+      const eventCreatedAtIso = toIsoDate(event.created_at);
+      if (!eventCreatedAtIso) {
+        return NextResponse.json({ error: "Invalid event timestamp" }, { status: 400 });
+      }
+      await handleTemplateRevocation({
+        service: getServiceClient() as unknown as WebhookServiceLike,
+        eventId: event.id,
+        eventType: event.eventType,
+        eventCreatedAt: eventCreatedAtIso,
+        object: event.object,
+        reason: "dispute",
+      });
     } else if (event.eventType === "checkout.completed") {
-      const requestId = event.object.request_id;
-      if (requestId) {
-        const { error } = await getServiceClient()
-          .from("checkout_intents")
-          .update({
-            provider_checkout_id: event.object.id,
-            checkout_url: event.object.checkout_url ?? null,
-            status: "completed",
-            completed_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", requestId);
-        if (error) throw error;
-      }
-
-      const metadata = event.object.metadata;
-      const referenceId = metadata?.referenceId;
-      const templateSlug = metadata?.templateSlug;
-      if (referenceId && templateSlug) {
-        const order = event.object.order;
-        const { error } = await getServiceClient().from("purchased_templates").upsert(
-          {
-            user_id: String(referenceId),
-            template_slug: String(templateSlug),
-            creem_order_id: typeof order === "string" ? order : order?.id ?? null,
-            purchased_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id,template_slug" },
-        );
-        if (error) throw error;
+      const metadataItemType = getCheckoutItemType(event.object);
+      if (metadataItemType === "template" || metadataItemType === "bundle") {
+        const eventCreatedAtIso = toIsoDate(event.created_at);
+        if (!eventCreatedAtIso) {
+          return NextResponse.json({ error: "Invalid event timestamp" }, { status: 400 });
+        }
+        await handleTemplateCheckoutCompleted({
+          service: getServiceClient() as unknown as WebhookServiceLike,
+          event: { id: event.id, eventType: event.eventType },
+          object: event.object,
+          eventCreatedAt: eventCreatedAtIso,
+        });
+      } else {
+        const requestId = event.object.request_id;
+        if (requestId) {
+          const { error } = await getServiceClient()
+            .from("checkout_intents")
+            .update({
+              provider_checkout_id: event.object.id,
+              checkout_url: event.object.checkout_url ?? null,
+              status: "completed",
+              completed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", requestId);
+          if (error) throw error;
+        }
       }
     }
 
     return NextResponse.json({ message: "Webhook received" });
   } catch (error) {
-    console.error("[Creem webhook] processing failed:", error instanceof Error ? error.message : String(error));
+    console.error(JSON.stringify({ event: "creem_webhook_failed", entryPoint: "creem_webhook" }));
     return NextResponse.json({ error: "Failed to process webhook" }, { status: 500 });
   }
 }

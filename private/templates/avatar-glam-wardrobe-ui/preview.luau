@@ -1,0 +1,25 @@
+-- Avatar Glam, Makeup & Emote Studio Wardrobe (T13) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: collects wardrobe, makeup, emote and saved-look choices; applying accessories, HumanoidDescription and DataStore saving stay in your scripts.
+-- Config: MAX_SAVED_LOOKS = 8 (maximum named looks held in local savedLooks list).
+-- Config: RUNWAY_ROTATION_SPEED = 24 (degrees per second for the local rotating display marker in runwayStage).
+-- Public BindableEvent: child "WardrobeCommand" of the ScreenGui accepts commands from your client scripts.
+-- Fire("SetCatalog", category, itemsTable): replaces item list for "Headwear", "HairColor", "Tops" or "Accessories".
+-- Fire("SetSavedLooks", looksTable): replaces savedLooks from your DataStore-backed loader ({name=..., items={cat=item}}).
+-- Fire("SetRunwaySpin", enabled): turns the local rotating runway marker on or off.
+-- Public output BindableEvent: child "WardrobeLocalEvent" emits intents for your own apply/save functions.
+-- Output "SelectItem" (category, itemName): user picked an item in one of the four outfit slot columns.
+-- Output "MakeupPreview" (color3, opacity01): user changed makeup swatch or opacity slider (preview intent only).
+-- Output "EmotePreview" (emoteName): user pressed Preview on the emote picker list; your script plays the animation.
+-- Output "ApplyLook" (lookName, itemsTable) / "SaveLook" (lookName, itemsTable) / "DeleteLook" (lookName): saved-look intents.
+-- Authority note: local savedLooks and runway marker are UI conveniences only; persist looks via your own DataStore scripts.
+-- Layout contract: UDim2 sizing, ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false), runwayStage embeds previews.
+-- Responsive contract: right wardrobe panel widens and runwayStage narrows on screens narrower than NARROW_WIDTH.
+-- Input contract: item, category, emote, save and delete controls use Activated; opacitySlider drag uses InputBegan/InputChanged/InputEnded.
+-- Cleanup contract: all RBXScriptConnection objects and task threads are disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn/task.wait/task.delay only; properties are assigned before Parent via make().
+-- Dependencies: Roblox Players and UserInputService services only; no external packages or asset IDs required.
+-- Public signature recap: Command SetCatalog / SetSavedLooks / SetRunwaySpin; LocalEvent SelectItem, MakeupPreview, EmotePreview.
+-- Saved-look signature recap: SaveLook and ApplyLook carry (lookName, itemsTable); DeleteLook carries (lookName).
+-- UI state contract: outfitSlots and savedLooks are plain Luau tables local to this script instance; call SetSavedLooks after respawn.
+-- Preview contract: preview.luau is this exact 25-line header and contains no executable Luau code.

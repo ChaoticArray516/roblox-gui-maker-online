@@ -37,7 +37,7 @@ function EditorShellInner() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col px-4">
-      <div className="flex h-[calc(100vh-8rem)] min-h-[560px] flex-col overflow-hidden rounded-2xl border border-glass-border bg-surface">
+      <div className="flex h-[calc(100vh-8rem)] min-h-[560px] flex-col gap-3">
         <Toolbar onSwitchTab={setTab} />
 
         {/* ONB-01: 首次进入引导条（localStorage 门控，不遮画布交互） */}
@@ -45,7 +45,7 @@ function EditorShellInner() {
 
         {/* SAVE-02: ?project= 加载降级提示（越权/不存在/解析失败） */}
         {notice && (
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-glass-border bg-surface-raised px-3 py-2 text-xs text-text-muted">
+          <div className="glass-card flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs text-text-muted">
             <span>{notice}</span>
             <button
               type="button"
@@ -59,7 +59,7 @@ function EditorShellInner() {
 
         {/* SOP-3U-07: 草稿恢复提示条（必须用户确认；四级优先最末级，仅在无 ?project=/?template= 时出现） */}
         {draftInfo && (
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-glass-border bg-surface-raised px-3 py-2 text-xs text-text-muted">
+          <div className="glass-card flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs text-text-muted">
             <span>
               {(() => {
                 const t = draftInfo.savedAt ? new Date(draftInfo.savedAt) : null;
@@ -92,7 +92,7 @@ function EditorShellInner() {
         )}
 
         {/* 画布上方固定栏：设备信息 + 缩放控制 */}
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-glass-border bg-surface px-3">
+        <div className="glass-card flex h-10 shrink-0 items-center justify-between rounded-xl px-3">
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <span className="font-medium text-text">{cfg.label}</span>
             <span>·</span>
@@ -124,19 +124,24 @@ function EditorShellInner() {
           </div>
         </div>
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 gap-3 overflow-hidden">
           <LeftSidebar activeTab={tab} onSwitchTab={setTab} />
-          <Canvas />
-          <aside className="w-64 shrink-0 overflow-auto border-l border-glass-border bg-surface">
+          <div className="glass-card flex flex-1 overflow-hidden rounded-2xl">
+            <Canvas />
+          </div>
+          <aside className="glass-card w-64 shrink-0 overflow-auto rounded-2xl">
             <PropertiesPanel />
           </aside>
         </div>
       </div>
 
       {/* 底部 Luau 预览 */}
-      <div className="mt-4 flex flex-col overflow-hidden rounded-2xl border border-glass-border bg-surface">
+      <div className="glass-card mt-1 flex flex-col overflow-hidden rounded-2xl">
         <div className="flex items-center justify-between border-b border-glass-border px-4 py-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">Luau Preview</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">Luau Preview</span>
+            <span className="badge-free-cyan rounded-full px-2 py-0.5 text-[10px] font-medium">Free · No watermark</span>
+          </div>
           <div className="flex items-center gap-2">
             <ExportMenu
               guiName={guiName}

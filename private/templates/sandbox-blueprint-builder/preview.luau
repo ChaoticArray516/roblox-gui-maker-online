@@ -1,0 +1,25 @@
+-- Sandbox World Builder & Blueprint Toolbar (T05) - editable LocalScript toolbar UI.
+-- Placement: StarterPlayerScripts or StarterGui as a LocalScript.
+-- Public scope: selection, snap/transform controls and slot naming UI; places nothing and saves no DataStore.
+-- Config: PALETTE_ITEMS array of { category=..., name=..., icon=assetId } drives category tabs and icon grid.
+-- Config: SNAP_STEPS = { 1, 2, 4 } and ROT_STEPS = { 15, 45, 90 } control grid and angle increments.
+-- Config: SLOT_COUNT = 4 (number of local blueprint slot rows rendered in the slot panel).
+-- Config: NARROW_WIDTH = 700 (viewport width px threshold for compact mobile top toolbar sizing).
+-- Public interface: BindableEvent "BlueprintBuilderCommand" child of the ScreenGui receives external state.
+-- Command: Fire("SetSlotState", slotIndex, name, occupied) confirms slot metadata after server save/load.
+-- Command: Fire("SetSelectedItem", name) highlights an item from your placement controller.
+-- Command: Fire("SetDragMode", boolean) toggles local drag mode and auto-hides the top tool bar.
+-- Public interface: BindableEvent "BlueprintBuilderLocalEvent" emits intent events for your game scripts.
+-- LocalEvent events: "PlacementSettingsChanged" (settings table), "BlueprintSlotAction" ({action, slot, name}).
+-- BlueprintSlotAction actions: "save" (or "overwrite" when occupied), "load" and "delete" from row buttons.
+-- Slot contract: TextBox NameInput edits local label only; Save/Overwrite, Load and Delete emit requests.
+-- Only SetSlotState marks a slot occupied, so local UI never pretends a DataStore save succeeded.
+-- Palette contract: category tabs filter a UIGridLayout icon grid; clicking a card selects its item name.
+-- Snap/preview contract: SnapToggle flips snapEnabled, SnapStep cycles SNAP_STEPS, PlacementHighlight updates.
+-- Transform contract: RotateStep adds rotStep degrees; ScaleStep cycles scale; ResetTransform restores 0 deg/1x.
+-- Drag/mobile contract: dragMode hides topBar and shows a small EXIT DRAG pill; narrow screens use compact UDim2.
+-- Layout contract: responsive UDim2 scale sizing, ResetOnSpawn=false and CoreUISafeInsets safe area bounds.
+-- Input/cleanup contract: buttons use Activated; all connections/task threads cleaned up on gui.Destroying.
+-- Server contract: save/load/delete confirmations must come back through SetSlotState after server checks.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.

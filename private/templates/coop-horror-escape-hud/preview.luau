@@ -1,0 +1,25 @@
+-- Co-op Escape & Asymmetrical Horror HUD (T06) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: local UI state only; objectives, generator repair, stamina authority, revive checks and round win/loss belong to your server scripts.
+-- Config: STAMINA_DRAIN_RATE = 0.18, STAMINA_REGEN_RATE = 0.25 (local bar preview rates per second; override live via SetStaminaRates).
+-- Config: STAMINA_LOW_THRESHOLD = 0.25 (stamina ratio below which the bar turns danger red).
+-- Config: NARROW_WIDTH = 720 (viewport width in px that switches to the full-width narrow layout).
+-- Public BindableEvent: child "CoopHorrorCommand" of the ScreenGui accepts UI commands from your client scripts.
+-- Fire("SetObjective", text, completedCount, totalCount): updates objective label, completed count and remainingCount.
+-- Fire("SetGenerator", index, ratio01): updates one of 4 parallel generator progress bars (index 1..4).
+-- Fire("SetStamina", ratio01) / Fire("SetStaminaRates", drainRate, regenRate): external stamina value and local preview rates.
+-- Fire("SetDowned", isDowned, rescuerName, distanceMeters, reviveRatio01): toggles down/revive panel, ring progress and rescuer distance text.
+-- Fire("SetReviveProgress", ratio01): updates the local revive progress bar/ring fill without running revive logic.
+-- Fire("SetRoundTimer", secondsRemaining): displays MM:SS or TIME UP preset styling when countdown reaches zero.
+-- Fire("SetTimerVisible", isVisible): hides or shows the round timer (Sprint/timer toggle buttons also use Activated).
+-- Fire("SetStatusState", stateKey, isActive): stateKey is "injured", "chased" or "lost_sight" (three built-in status icons).
+-- Local output BindableEvent: child "CoopHorrorLocalEvent" fires "StatusToggled" (stateKey, isActive) or "SprintPreviewToggled" (isOn).
+-- UI feedback: status icon buttons toggle local highlight and emit StatusToggled for your game script to accept or reject.
+-- Layout contract: UDim2 sizing, ScreenGui ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false).
+-- Stamina preview contract: local drain/regen loop only animates the bar between server pushes; SetStamina always overwrites it.
+-- Cleanup contract: every RBXScriptConnection and task thread is disconnected/cancelled on gui.Destroying.
+-- Method contract: task.spawn/task.wait only, button clicks use Activated, Instance properties set before Parent.
+-- Dependencies: Roblox Players service only; no RemoteEvents, asset IDs or server scripts included.
+-- Parallel generator contract: generatorFills and generatorLabels arrays hold the 4 mechanism progress bars.
+-- Down/revive contract: revivePanel shows rescuerName, distance in meters and reviveFill ratio passed from outside.
+-- Round timer contract: timerExpired boolean and timerVisible flag only restyle labels; round end is never decided here.

@@ -11,14 +11,33 @@
  * 仅这一层 wrapper + EditorShell 是 CSR 边界。满足 `_refs` SEO_TECH_SPEC.md §2.4。
  */
 
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { EditorSkeleton } from "./EditorSkeleton";
+import { PAID_TEMPLATES } from "@/lib/paid-template-catalog";
 
 const EditorShell = dynamic(
   () => import("./EditorShell").then((m) => m.EditorShell),
   { ssr: false, loading: () => <EditorSkeleton /> },
 );
 
+const PAID_SLUG_SET = new Set(PAID_TEMPLATES.map((item) => item.slug));
+
+export function getPaidTemplateRedirectPath(search: string): string | null {
+  const slug = new URLSearchParams(search).get("template");
+  return slug && PAID_SLUG_SET.has(slug) ? `/templates/${slug}` : null;
+}
+
 export function EditorShellLazy() {
-  return <EditorShell />;
+  const [redirecting, setRedirecting] = useState(false);
+
+  useEffect(() => {
+    const target = getPaidTemplateRedirectPath(window.location.search);
+    if (target) {
+      setRedirecting(true);
+      window.location.replace(target);
+    }
+  }, []);
+
+  return redirecting ? <EditorSkeleton /> : <EditorShell />;
 }

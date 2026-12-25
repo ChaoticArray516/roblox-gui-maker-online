@@ -23,6 +23,11 @@ import {
 } from "@/lib/types";
 import { DEVICE_CONFIGS } from "@/lib/editor-utils";
 import { useEditorContext } from "../context/EditorContext";
+import NextImage from "next/image";
+import Link from "next/link";
+import { TEMPLATES } from "@/lib/templates";
+
+const FREE_TEMPLATE_CARDS = ["fps-hud", "rpg-inventory", "shop-ui"] as const;
 
 const ICON_MAP: Record<string, typeof Monitor> = {
   Monitor, Square, Type, MousePointerClick, TextCursor, Image, ImagePlus, Scroll,
@@ -38,18 +43,16 @@ function ComponentRow({ item, onAdd }: { item: ComponentItem; onAdd: (t: GUIElem
     <button
       type="button"
       draggable
+      title={item.description}
       onDragStart={(e) => {
         e.dataTransfer.setData("application/x-rgm-type", item.type);
         e.dataTransfer.effectAllowed = "copy";
       }}
       onClick={() => onAdd(item.type)}
-      className="flex w-full cursor-grab items-center gap-2.5 rounded-lg border border-glass-border bg-surface-raised px-2.5 py-2 text-left transition-colors hover:border-brand-400/40 active:cursor-grabbing"
+      className="flex w-full cursor-grab flex-col items-center gap-1.5 rounded-xl border border-glass-border bg-bg/50 px-2 py-3 text-center transition-all hover:border-cyan-accent/40 hover:bg-cyan-accent-soft active:cursor-grabbing"
     >
-      <Icon className="size-4 shrink-0 text-text-muted" />
-      <span className="flex-1">
-        <span className="block text-sm font-medium text-text">{item.title}</span>
-        <span className="block text-xs text-text-muted">{item.description}</span>
-      </span>
+      <Icon className="size-5 shrink-0 text-text-muted" />
+      <span className="text-xs font-medium text-text">{item.title}</span>
     </button>
   );
 }
@@ -67,7 +70,7 @@ function Section({ title, items, onAdd, defaultOpen }: { title: string; items: r
         {title}
       </button>
       {open && (
-        <div className="mt-1 flex flex-col gap-1.5">
+        <div className="mt-1 grid grid-cols-2 gap-2">
           {items.map((it) => (
             <ComponentRow key={it.type} item={it} onAdd={onAdd} />
           ))}
@@ -118,6 +121,42 @@ export function ComponentsTab() {
 
   return (
     <div className="flex flex-col gap-3 p-3">
+      <section aria-label="Free templates">
+        <p className="py-1 text-xs font-semibold uppercase tracking-wide text-text-muted">
+          Free Templates
+        </p>
+        <div className="mt-1 flex flex-col gap-2">
+          {FREE_TEMPLATE_CARDS.map((slug) => {
+            const tpl = TEMPLATES[slug];
+            return (
+              <Link
+                key={slug}
+                href={`/editor?template=${slug}`}
+                onClick={(event) => {
+                  // 同页 CSR 跳转不会重挂载 EditorShell，?template= 仅在 mount 时
+                  // 由 useEditorState 消费一次；整页跳转确保模板真正载入画布。
+                  event.preventDefault();
+                  window.location.assign(`/editor?template=${slug}`);
+                }}
+                className="glass-card group flex items-center gap-3 rounded-xl p-2 transition-all hover:border-cyan-accent/45"
+              >
+                <span className="relative block h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-glass-border bg-bg">
+                  <NextImage
+                    src={tpl.previewImage}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                </span>
+                <span className="text-sm font-medium text-text transition-colors group-hover:text-cyan-accent">
+                  {tpl.name}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
       <Section title="Objects" items={OBJECT_COMPONENTS} onAdd={handleAdd} defaultOpen />
       <Section title="Effects & Layout" items={EFFECTS_COMPONENTS} onAdd={handleAdd} defaultOpen={false} />
       <Section title="Constraints" items={CONSTRAINTS_COMPONENTS} onAdd={handleAdd} defaultOpen={false} />

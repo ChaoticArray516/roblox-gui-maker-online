@@ -11,12 +11,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { currentPathAsNext } from "@/lib/auth-next";
+import { isSupabaseConfigured } from "@/lib/env";
+import { createClient } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "onboarded_v1";
 
 export function OnboardingCard() {
   // 首渲染一律 null，避免 hydration 不一致；mount 后读 localStorage
   const [visible, setVisible] = useState(false);
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+  const [isPro, setIsPro] = useState(false);
 
   useEffect(() => {
     try {
@@ -24,6 +29,31 @@ export function OnboardingCard() {
     } catch {
       // 隐私模式等场景读不到 localStorage —— 不显示引导条
     }
+
+    if (!isSupabaseConfigured()) {
+      setLoggedIn(false);
+      return;
+    }
+    let active = true;
+    const supabase = createClient();
+    supabase.auth.getUser()
+      .then(async ({ data: { user } }) => {
+        if (!active) return;
+        setLoggedIn(Boolean(user));
+        if (!user) return;
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("plan")
+          .eq("id", user.id)
+          .single();
+        if (active) setIsPro(profile?.plan === "Pro");
+      })
+      .catch(() => {
+        if (active) setLoggedIn(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!visible) return null;
@@ -45,9 +75,11 @@ export function OnboardingCard() {
   return (
     <div
       aria-label="Getting started"
-      className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-glass-border bg-surface-raised px-3 py-2 text-xs text-text-muted"
+      className="mx-3 mt-2 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-cyan-accent/25 bg-surface-raised/85 px-4 py-2 text-xs text-text-muted backdrop-blur-md"
     >
-      <span className="font-semibold text-text">Get started:</span>
+      <span className="font-semibold text-text">
+        {loggedIn === true ? "Get started:" : "Get started (no login required):"}
+      </span>
       <span>
         ①{" "}
         <Link
@@ -55,9 +87,9 @@ export function OnboardingCard() {
           onClick={dismiss}
           className="text-cyan-accent hover:underline"
         >
-          Pick a template
+          Pick {loggedIn === true ? "any of the 13 free templates" : "a free template"}
         </Link>{" "}
-        or drag components from the left panel
+        or drag components
       </span>
       <span aria-hidden="true">→</span>
       <span>
@@ -69,14 +101,30 @@ export function OnboardingCard() {
         >
           Describe your UI
         </button>{" "}
-        (click the &quot;AI&quot; button in the toolbar to open the AI panel)
+        {loggedIn === true
+          ? isPro
+            ? "(Pro plan — unlimited AI generations)"
+            : "(your first live generation is free, then 50 credits/month)"
+          : "(demo mode; log in for 50 free AI credits/month and cloud save)"}
       </span>
       <span aria-hidden="true">→</span>
-      <span>③ Export Luau from the bottom bar</span>
+      <span>③ Export clean Luau for free</span>
+      {loggedIn !== true && (
+        <Link
+          href={`/auth/login?next=${encodeURIComponent(currentPathAsNext())}`}
+          onClick={(event) => {
+            event.preventDefault();
+            window.location.assign(event.currentTarget.href);
+          }}
+          className="text-cyan-accent hover:underline"
+        >
+          Log in to save & unlock 50 credits/mo
+        </Link>
+      )}
       <button
         type="button"
         onClick={dismiss}
-        className="ml-auto rounded-md border border-glass-border px-2 py-0.5 text-text transition-colors hover:bg-surface"
+        className="ml-auto rounded-lg border border-glass-border bg-bg/60 px-2.5 py-1 text-[11px] font-medium text-text transition-colors hover:border-white/20"
       >
         Got it
       </button>

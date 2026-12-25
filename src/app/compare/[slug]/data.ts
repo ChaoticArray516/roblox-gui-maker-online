@@ -40,7 +40,7 @@ const COMMON_PRODUCTS: CompareProduct[] = [
 export const COMPARES: Record<CompareSlug, CompareData> = {
   "best-roblox-gui-makers": {
     slug: "best-roblox-gui-makers",
-    modifiedAt: "2026-07-21",
+    modifiedAt: "2026-12-25",
     h1: "Best Roblox GUI Makers Compared (2026)",
     title: "Best Roblox GUI Makers Compared (2026)",
     description:
@@ -71,7 +71,11 @@ export const COMPARES: Record<CompareSlug, CompareData> = {
       },
       {
         heading: "Pricing and free tiers",
-        body: "Roblox GUI Maker has a free tier with 50 AI generation credits per month, full editor access, and the public template library. Pro is $9.99 per month with unlimited generations and priority email support. Bloxsmith sells UI kits individually - prices vary by pack. FigBloxUI has a free tier for small designs and paid plans for larger projects. If you ship multiple games or iterate often, a subscription with unlimited credits (Roblox GUI Maker Pro) tends to be cheaper than per-kit purchases over a year.",
+        body: "Roblox GUI Maker has a free tier with 50 AI generation credits per month, full editor access, and the public template library. Pro is $9.99 per month with Everything in Free, unlimited AI generations, and priority email support. Bloxsmith sells UI kits individually - prices vary by pack. FigBloxUI has a free tier for small designs and paid plans for larger projects. If you ship multiple games or iterate often, a subscription with unlimited credits (Roblox GUI Maker Pro) tends to be cheaper than per-kit purchases over a year.",
+      },
+      {
+        heading: "What each tool charges, free vs paid",
+        body: "All 13 Roblox GUI Maker templates are free. The Free plan also gives you full canvas and code export access plus 50 AI generation credits per month, and there are no paid template packs to unlock. On the paid side, Pro is a monthly subscription whose benefits are Everything in Free, unlimited AI generations, and priority email support - it does not gate any of the 13 templates. Bloxsmith charges per UI kit, so your total depends on how many themed packs you buy. FigBloxUI pairs a free allowance for smaller files with paid tiers for larger Figma projects.",
       },
     ],
     faqs: [
@@ -99,7 +103,7 @@ export const COMPARES: Record<CompareSlug, CompareData> = {
   },
   "roblox-gui-maker-vs-bloxsmith": {
     slug: "roblox-gui-maker-vs-bloxsmith",
-    modifiedAt: "2026-07-21",
+    modifiedAt: "2026-12-25",
     h1: "Roblox GUI Maker vs Bloxsmith: Which Fits Your Workflow?",
     title: "Roblox GUI Maker vs Bloxsmith (2026)",
     description:
@@ -131,7 +135,11 @@ export const COMPARES: Record<CompareSlug, CompareData> = {
       },
       {
         heading: "Where Roblox GUI Maker wins",
-        body: "Roblox GUI Maker wins when you need custom UI, editable code, or AI generation. The export is plain Luau, so you can read it, tweak it, and wire it to your own game systems. The AI generation means a beginner can describe a UI and get a working layout in seconds. The template library covers common patterns (inventories, shops, HUDs) if you want a starting point. If you ship multiple games or iterate often, the $9.99/month Pro plan with unlimited credits is cheaper than buying multiple kits.",
+        body: "Roblox GUI Maker wins when you need custom UI, editable code, or AI generation. The export is plain Luau, so you can read it, tweak it, and wire it to your own game systems. The AI generation means a beginner can describe a UI and get a working layout in seconds. The template library covers common patterns (inventories, shops, HUDs) if you want a starting point. Pro adds Everything in Free, unlimited AI generations, and priority email support. If you ship multiple games or iterate often, that monthly Pro plan is cheaper than buying multiple kits.",
+      },
+      {
+        heading: "Template pricing compared",
+        body: "All 13 Roblox GUI Maker templates are free. Every one of them can be opened in the editor and exported to Luau without a subscription. If you want more generation volume, Pro is a monthly plan that includes Everything in Free, unlimited AI generations, and priority email support rather than a paid template bundle. Bloxsmith's cost scales by kit: each themed pack is a separate purchase, which can suit a one-off build or cost more across several projects. When you compare template pricing, check whether you are buying a fixed asset pack once or paying for ongoing generation and support.",
       },
     ],
     faqs: [

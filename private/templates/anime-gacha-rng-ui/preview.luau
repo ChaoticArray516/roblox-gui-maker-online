@@ -1,0 +1,25 @@
+-- Anime Gacha RNG Roll & Pity System UI (T02) - editable LocalScript presentation layer.
+-- Placement: StarterPlayerScripts or StarterGui as a LocalScript.
+-- Public scope: renders server-supplied results only; never rolls RNG, calculates odds or spends currency.
+-- Config: RARITY_ORDER maps rarity names ("Rare", "Epic", "Legendary", "Secret") to sort/reveal rank.
+-- Config: REVEAL_SOUND_ID = "" (replace with your licensed Roblox sound asset id; empty plays nothing).
+-- Config: HISTORY_LIMIT = 20 (maximum local history rows retained for display).
+-- Public interface: BindableEvent "AnimeGachaCommand" child of the ScreenGui receives display commands.
+-- Command: Fire("ShowResults", resultsArray) where each item is { name = string, rarity = string }.
+-- Command: Fire("SetPity", currentPulls, hardPityLimit) renders current count and remaining pulls.
+-- Command: Fire("SetCurrencies", tickets, currency) updates the two currency bar slots externally.
+-- Command: Fire("SetHistoryVisible", boolean) opens/closes the history panel.
+-- Public interface: BindableEvent "AnimeGachaLocalEvent" emits "RollRequested", count (1 or 10).
+-- Integration: connect RollRequested to your own RemoteEvent wrapper; pass server response to ShowResults.
+-- Reveal contract: GlowLayer flash, UIScale Back ease and optional RevealSound playback per highest rarity.
+-- Sort contract: ten-pull results are copied and sorted highest rarityRank first for card presentation.
+-- Pity contract: SetPity displays current/hard cap and remaining = max(0, hardCap - current).
+-- Currency contract: TicketLabel (券) and CurrencyLabel (currency) bind only to SetCurrencies payloads.
+-- History contract: newest results prepend to local display history and trim to HISTORY_LIMIT; not persisted.
+-- Layout contract: responsive UDim2 scale+offset layout, ResetOnSpawn=false, CoreUISafeInsets safe bounds.
+-- Interaction contract: all buttons use Activated; task.spawn/task.delay only; pointer-only handlers omitted.
+-- Cleanup contract: RBXScriptConnections disconnect and pending task threads cancel on gui.Destroying.
+-- Customization: edit rarityColors, banner labels and card sizes directly in this LocalScript.
+-- Safety boundary: client cannot verify rates or pity; server must return pity/currency after each roll.
+-- Remote boundary: this script contains no RemoteEvent lookup; bridge AnimeGachaLocalEvent yourself.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.

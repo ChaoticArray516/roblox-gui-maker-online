@@ -20,11 +20,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { type TemplateRecord, getTemplatePriceLabel } from "@/lib/templates";
 
-type PriceFilter = "all" | "free";
+type PriceFilter = "all" | "free" | "paid";
 
 const PRICE_OPTIONS: { value: PriceFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "free", label: "Free" },
+  { value: "paid", label: "Paid" },
 ];
 
 export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) {
@@ -62,7 +63,7 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
     () =>
       templates.filter((t) => {
         const okCat = category === "All" || t.category === category;
-        const okPrice = price === "all" || t.price === 0;
+        const okPrice = price === "all" || (price === "free" && t.price === 0) || (price === "paid" && t.price > 0);
         return okCat && okPrice;
       }),
     [templates, category, price],
@@ -72,7 +73,7 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
     <>
       <section
         aria-label="Filter templates"
-        className="flex flex-wrap items-end gap-6 rounded-2xl border border-glass-border bg-surface p-5"
+        className="glass-card flex flex-wrap items-end gap-6 rounded-2xl p-5"
       >
         <div className="flex flex-col gap-1.5">
           <label
@@ -123,7 +124,7 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
         {filtered.map((tpl) => (
           <li
             key={tpl.slug}
-            className="flex flex-col gap-3 rounded-2xl border border-glass-border bg-surface p-6"
+            className="glass-card group flex flex-col gap-3 rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-cyan-accent/45"
           >
             <figure
               className="relative aspect-video w-full overflow-hidden rounded-lg border border-glass-border bg-surface-raised"
@@ -144,7 +145,7 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
               <span className="rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-text-muted">
                 {tpl.category}
               </span>
-              <span className="text-xs text-text-muted">
+              <span className="badge-free-cyan rounded-full px-2.5 py-1 text-xs font-medium">
                 {getTemplatePriceLabel(tpl)}
               </span>
             </div>
@@ -154,7 +155,10 @@ export function TemplateBrowser({ templates }: { templates: TemplateRecord[] }) 
             <p className="flex-1 text-sm text-text-muted">{tpl.description}</p>
             <Link
               href={`/templates/${tpl.slug}`}
-              className={cn(buttonVariants({ variant: "outline" }))}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "rounded-xl border-glass-border bg-bg/60 hover:border-cyan-accent/50",
+              )}
             >
               View template
             </Link>

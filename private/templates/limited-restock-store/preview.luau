@@ -1,0 +1,25 @@
+-- Limited-Stock Restock & Live Auction Board UI (T03) - editable LocalScript UI layer.
+-- Placement: StarterPlayerScripts or StarterGui as a LocalScript.
+-- Public scope: local display and button feedback only; stock, bids and balances belong to your server.
+-- Config: PRODUCTS array seeds item id, name, priceText, stock, maxStock and dropSeconds for cards.
+-- Config: MAX_BID_FEED = 5 (exact number of recent auction bid rows displayed).
+-- Config: BID_COOLDOWN = 2 (local anti-spam button cooldown seconds after clicking Bid).
+-- Public interface: BindableEvent "LimitedRestockCommand" child of the ScreenGui receives server updates.
+-- Command: Fire("SetRestock", remainingSeconds, restockCount) sets next restock countdown and cycle count.
+-- Command: Fire("SetProductStock", productIndex, stock, maxStock, optionalDropSeconds) updates one card.
+-- Command: Fire("SetAuction", highestBid, highBidder) updates current highest bid and bidder labels.
+-- Command: Fire("PushBidFeed", bidsArray) replaces recent bids with up to 5 { bidder=..., amount=... } rows.
+-- Command: Fire("SetBidState", state, detail) where state is "ready", "cooldown", "insufficient_funds" or "outbid".
+-- Public interface: BindableEvent "LimitedRestockLocalEvent" emits "BuyRequested", productId.
+-- Public interface: LocalEvent also emits "BidRequested", minimumNextBidHint (server still validates bid).
+-- Reusable card contract: every product card exposes PriceLabel, StockLabel and CountdownLabel columns.
+-- Sold-out contract: stock <= 0 switches stock text to SOLD OUT, greys card accents and marks buy button out.
+-- Auction contract: highest/bidder come only from SetAuction; bid feed is presentation cache, not a ledger.
+-- Failure contract: SetBidState renders insufficient funds or outbid explanations without inventing balances.
+-- Countdown contract: local 1s ticker animates server-supplied numbers between pushes; never mutates stock.
+-- Layout contract: UDim2 responsive card/auction columns, ResetOnSpawn=false and CoreUISafeInsets bounds.
+-- Interaction contract: Activated on all buttons, task.wait/task.spawn/task.delay and full cleanup on Destroying.
+-- Dependencies: Players only; no MarketplaceService prompts, DataStore writes or automatic RemoteEvent calls.
+-- Server contract: bridge validated server pushes into LimitedRestockCommand from your own LocalScript.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.
+-- Public interface summary: use the documented Command and LocalEvent BindableEvents for all external integration.

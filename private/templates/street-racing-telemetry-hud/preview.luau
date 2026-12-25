@@ -1,0 +1,25 @@
+-- Racing Telemetry & Drift Gauge HUD (T10) - LocalScript UI
+-- Placement: StarterPlayerScripts or StarterGui (LocalScript).
+-- Public scope: local UI state only; vehicle velocity, gear physics, nitro amount, lap timing, drift scoring and race position are computed by your scripts.
+-- Config: MAX_SPEED_KMH = 280 (speedometer scale maximum used to rotate the speedRing needle; input SetSpeed is always km/h).
+-- Config: GEAR_FLASH_DURATION = 0.18 (seconds the gear badge flashes on gear change).
+-- Config: SETTLE_DURATION = 2.6 (seconds the drift settlement banner stays visible).
+-- Config: NARROW_WIDTH = 720 (viewport width in px that switches to the compact full-width telemetry strip).
+-- Public BindableEvent: child "RacingTelemetryCommand" of the ScreenGui accepts UI commands from your client scripts.
+-- Fire("SetSpeed", speedKmh): updates the digital speedometer and speedRing needle (converted to MPH locally when unit is MPH).
+-- Fire("SetSpeedUnit", unit): unit is "KMH" or "MPH"; switches displayed unit label and conversion.
+-- Fire("SetDriftScore", points, multiplier): updates live drift score and driftMultiplier ("DRIFT x2.5 +1250").
+-- Fire("SettleDrift", points, multiplier): pops up driftSettleBanner with the banked total (points * multiplier) for SETTLE_DURATION.
+-- Fire("SetGear", gearNumber): updates gear badge and flashes it for GEAR_FLASH_DURATION whenever the value changes.
+-- Fire("SetBoost", boostRatio01): updates the external nitro/boost meter width and percent text (no local key drain).
+-- Fire("SetLapTimes", currentLapSeconds, bestLapSeconds, deltaSeconds): updates current lap, bestLapLabel and colored deltaLabel.
+-- Fire("SetPosition", position, totalRacers, gapAheadMeters): updates position bar and gapAhead text (distance to car ahead).
+-- Local output BindableEvent: child "RacingTelemetryLocalEvent" emits "SpeedUnitChanged" (unit) when the unit button is clicked.
+-- Speed contract: speedRing is a circular gauge with a rotating needle; SetSpeedUnit converts display values only.
+-- Drift contract: driftMultiplier and driftSettleBanner only visualize numbers passed in; combo banking rules live outside.
+-- Boost contract: SetBoost is the sole writer of the nitro bar; the script never polls keys or vehicle assemblies.
+-- Lap contract: negative deltaSeconds is colored green (faster than best) and positive deltaSeconds red; times format M:SS.cc.
+-- Layout contract: UDim2 sizing, ScreenGui ResetOnSpawn=false, ScreenInsets=CoreUISafeInsets (IgnoreGuiInset=false).
+-- Cleanup contract: connections and task threads (flash and banner timers) are cancelled on gui.Destroying.
+-- Method contract: task.delay used for visual flashes/banners; unit toggle button uses Activated; Parent set last.
+-- Dependencies: Roblox Players service only; zero reads of vehicle physics parts, assemblies or Lighting.
