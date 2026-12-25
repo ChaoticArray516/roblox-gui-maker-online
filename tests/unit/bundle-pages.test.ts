@@ -103,7 +103,10 @@ test("bundle prices, checkout URL contract and panel source boundaries are catal
   assert.equal(BUNDLE_CONFIG["simulation-3-pack"].templateSlugs.length, 3);
   assert.equal(BUNDLE_CONFIG["all-templates"].templateSlugs.length, 15);
   assert.equal(BUNDLE_CONFIG["simulation-3-pack"].templateSlugs[0], "steal-egg-raid-kit");
-  assert(panelSource.includes("format=status"));
+  assert(panelSource.includes("/api/templates/entitlements?slugs="));
+  assert(!panelSource.includes("format=status"));
+  assert(!panelSource.includes("Promise.all"));
+  assert(panelSource.includes("请逐款购买剩余模板避免重复收费"));
   assert(!panelSource.includes("format=json"));
   assert(!panelSource.includes("format=zip`") || panelSource.includes("format=zip"));
   assert(panelSource.includes("/api/checkout?itemType=bundle&bundleSlug=${bundleSlug}"));
@@ -112,6 +115,37 @@ test("bundle prices, checkout URL contract and panel source boundaries are catal
   assert(panelSource.includes("maxAttempts: checkoutSuccess ? 5 : 1"));
   assert(panelSource.includes("intervalMs: 1500"));
   assert(panelSource.includes("ownedCount}/{templateSlugs.length} owned"));
+});
+
+test("entitlements fetch makes one request per batch and partial ownership exposes only remaining singles", async () => {
+  const { fetchBundleEntitlements, getBundleOfferState } = await import("../../src/components/templates/BundlePurchasePanel");
+  const requested: string[] = [];
+  const slugs = ["steal-egg-raid-kit", "anime-gacha-rng-ui", "limited-restock-store"];
+  const batch = await fetchBundleEntitlements(slugs, async (url) => {
+    requested.push(url);
+    return new Response(JSON.stringify({
+      authenticated: true,
+      proEligible: true,
+      items: Object.fromEntries(slugs.map((slug, index) => [slug, { ...status(index === 0), proEligible: undefined }])),
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  });
+  assert.equal(requested.length, 1);
+  assert.equal(requested[0], `/api/templates/entitlements?slugs=${slugs.join(",")}`);
+  assert.equal(batch.length, 3);
+  assert.equal(batch[0].proEligible, true, "top-level proEligible backfills item status");
+
+  const partial = getBundleOfferState(batch, slugs);
+  assert.equal(partial.ownedCount, 1);
+  assert.equal(partial.allOwned, false);
+  assert.equal(partial.canBuyBundle, false);
+  assert.deepEqual(partial.remainingSlugs, slugs.slice(1));
+  const zeroOwnedBatch = batch.map((item) => ({ ...item, owned: false }));
+  const noneOwned = getBundleOfferState(zeroOwnedBatch, slugs, { loading: false, error: null });
+  assert.equal(noneOwned.canBuyBundle, true);
+  assert.equal(getBundleOfferState(zeroOwnedBatch, slugs, { loading: true, error: null }).canBuyBundle, false);
+  assert.equal(getBundleOfferState(zeroOwnedBatch, slugs, { loading: false, error: "network failed" }).canBuyBundle, false);
+  assert.equal(getBundleOfferState(batch, slugs, { loading: false, error: null }).canBuyBundle, false);
+  assert(panelSource.includes("{ loading, error }"));
 });
 
 test("checkout success polling checks up to 5 times at 1.5s and never unlocks on query alone", async () => {

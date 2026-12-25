@@ -43,4 +43,7 @@ test("invalid or missing bundle query renders nothing and dashboard mounts retur
   assert.equal(resolveDashboardBundleProps("all-templates&itemType=template"), null);
   assert(dashboardSource.includes("<DashboardBundleReturn />"));
   assert(/<Suspense[^>]*>\s*<DashboardBundleReturn \/>\s*<\/Suspense>/.test(dashboardSource));
+  const componentSource = readFileSync("src/components/dashboard/DashboardBundleReturn.tsx", "utf8");
+  assert(componentSource.includes("useMemo"));
+  assert(componentSource.includes("[bundleSlug]"));
 });

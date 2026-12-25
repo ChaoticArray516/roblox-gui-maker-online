@@ -62,6 +62,14 @@ export function parseCheckoutSearchParams(searchParams: URLSearchParams): Checko
   return { type: "subscription", productId };
 }
 
+export function hasPaidOwnershipConflict(
+  input: { itemType: CheckoutItemType; slugs: readonly string[] },
+  ownedSlugs: readonly string[],
+): boolean {
+  const owned = new Set(ownedSlugs);
+  return input.slugs.some((slug) => owned.has(slug));
+}
+
 export function isPaidAlreadyOwned(
   input: { itemType: CheckoutItemType; slugs: readonly string[] },
   ownedSlugs: readonly string[],

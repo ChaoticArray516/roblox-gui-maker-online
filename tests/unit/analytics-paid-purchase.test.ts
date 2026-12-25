@@ -85,9 +85,9 @@ test("bundle purchase requires all owned, one complete orderId, consistent disco
 
     const base = { bundleSlug: "simulation-3-pack", templateSlugs: ["a", "b", "c"], standardPriceCents: 2499, proPriceCents: 1749 };
     const good = [
-      { owned: true, orderId: "ord_bundle", discountApplied: true },
-      { owned: true, orderId: "ord_bundle", discountApplied: true },
-      { owned: true, orderId: "ord_bundle", discountApplied: true },
+      { owned: true, orderId: "ord_bundle", discountApplied: true, bundleSlug: "simulation-3-pack" },
+      { owned: true, orderId: "ord_bundle", discountApplied: true, bundleSlug: "simulation-3-pack" },
+      { owned: true, orderId: "ord_bundle", discountApplied: true, bundleSlug: "simulation-3-pack" },
     ];
     assert.equal(trackBundlePurchaseOnce({ ...base, checkoutSuccess: true, statuses: good }), true);
     assert.equal(trackBundlePurchaseOnce({ ...base, checkoutSuccess: true, statuses: good }), false);
@@ -102,6 +102,26 @@ test("bundle purchase requires all owned, one complete orderId, consistent disco
     assert.equal(trackBundlePurchaseOnce({ ...base, checkoutSuccess: false, statuses: good }), false);
     assert.equal(gtagCalls.length, before);
     assert.equal(pvuvCalls.filter((c) => c[1] === "purchase").length, 1);
+
+    setupWindow();
+    const afterHistorical = trackBundlePurchaseOnce({
+      ...base,
+      checkoutSuccess: true,
+      statuses: [
+        { owned: true, orderId: "ord_single_history", discountApplied: false },
+        good[1],
+        good[2],
+      ],
+    });
+    assert.equal(afterHistorical, true, "historical single-purchase rows without bundleSlug must be ignored");
+
+    const { gtagCalls: multiCalls } = setupWindow();
+    assert.equal(trackBundlePurchaseOnce({
+      ...base,
+      checkoutSuccess: true,
+      statuses: [good[0], { ...good[1], orderId: "ord_second_bundle" }, { ...good[2], discountApplied: false }],
+    }), false);
+    assert.equal(multiCalls.length, 0);
   } finally {
     restoreWindow(original);
   }

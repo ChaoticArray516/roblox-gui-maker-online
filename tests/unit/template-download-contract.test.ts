@@ -15,7 +15,7 @@ async function callDownload(options: {
   access: TemplateAccess;
   userId?: string | null;
   cwd?: string;
-  purchaseDetails?: { orderId: string | null; discountApplied: boolean } | null;
+  purchaseDetails?: { orderId: string | null; discountApplied: boolean; bundleSlug?: string | null } | null;
 }) {
   const search = options.format ? `?format=${options.format}` : "";
   const response = await handleTemplateDownload(
@@ -78,9 +78,10 @@ test("status format returns owned order details and catalog prices without leaki
 
   const pro = await callDownload({
     access: "owned", format: "status", userId: "u1",
-    purchaseDetails: { orderId: "ord_pro", discountApplied: true },
+    purchaseDetails: { orderId: "ord_pro", discountApplied: true, bundleSlug: "all-templates" },
   });
   const proBody = await pro.json();
+  assert.equal(proBody.bundleSlug, "all-templates");
   assert.equal(proBody.priceCents, 1049);
   assert.equal(proBody.discountApplied, true);
 

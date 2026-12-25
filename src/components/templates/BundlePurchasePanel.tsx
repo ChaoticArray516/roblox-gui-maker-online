@@ -16,6 +16,43 @@ interface PollOptions {
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+interface EntitlementsResponse {
+  authenticated: boolean;
+  proEligible: boolean;
+  items: Record<string, TemplateStatusPayload>;
+}
+
+type BatchFetcher = (url: string, init?: RequestInit) => Promise<Response>;
+
+export async function fetchBundleEntitlements(
+  templateSlugs: readonly string[],
+  fetchImpl: BatchFetcher = (url, init) => fetch(url, init),
+): Promise<TemplateStatusPayload[]> {
+  const query = templateSlugs.map((slug) => encodeURIComponent(slug)).join(",");
+  const response = await fetchImpl(`/api/templates/entitlements?slugs=${query}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`Entitlements request failed (${response.status})`);
+  const data = (await response.json()) as EntitlementsResponse;
+  return templateSlugs.map((slug) => {
+    const item = data.items?.[slug];
+    if (item) return { ...item, proEligible: item.proEligible ?? data.proEligible };
+    return { authenticated: data.authenticated, owned: false, access: "purchase_required", proEligible: data.proEligible };
+  });
+}
+
+export function getBundleOfferState(
+  statuses: readonly TemplateStatusPayload[],
+  templateSlugs: readonly string[],
+  options: { loading: boolean; error: string | null } = { loading: false, error: null },
+) {
+  const remainingSlugs = templateSlugs.filter((_, index) => statuses[index]?.owned !== true);
+  const ownedCount = templateSlugs.length - remainingSlugs.length;
+  const allOwned = templateSlugs.length > 0 && ownedCount === templateSlugs.length;
+  return { ownedCount, allOwned, remainingSlugs, canBuyBundle: !options.loading && !options.error && ownedCount === 0 };
+}
+
 export async function pollBundleStatuses(
   fetchBatch: () => Promise<TemplateStatusPayload[]>,
   options: PollOptions = {},
@@ -58,16 +95,7 @@ export default function BundlePurchasePanel({
     setLoading(true);
     setError(null);
 
-    const fetchBatch = async (): Promise<TemplateStatusPayload[]> => {
-      return Promise.all(templateSlugs.map(async (slug) => {
-        const response = await fetch(`/api/templates/${encodeURIComponent(slug)}/download?format=status`, {
-          cache: "no-store",
-          signal: AbortSignal.timeout(8000),
-        });
-        if (!response.ok) throw new Error(`Status request failed (${response.status})`);
-        return (await response.json()) as TemplateStatusPayload;
-      }));
-    };
+    const fetchBatch = () => fetchBundleEntitlements(templateSlugs);
 
     const checkoutSuccess = new URLSearchParams(window.location.search).get("checkout") === "success";
     pollBundleStatuses(fetchBatch, {
@@ -95,10 +123,9 @@ export default function BundlePurchasePanel({
     };
   }, [bundleSlug, templateSlugs, retryNonce]);
 
-  const ownedSlugs = new Set(templateSlugs.filter((_, index) => statuses[index]?.owned === true));
-  const ownedCount = ownedSlugs.size;
-  const allOwned = templateSlugs.length > 0 && ownedCount === templateSlugs.length;
-  const proEligible = !allOwned && statuses.some((item) => item.proEligible === true);
+  const offer = getBundleOfferState(statuses, templateSlugs, { loading, error });
+  const { ownedCount, allOwned, remainingSlugs, canBuyBundle } = offer;
+  const proEligible = canBuyBundle && !allOwned && statuses.some((item) => item.proEligible === true);
   const activePriceCents = proEligible ? proPriceCents : standardPriceCents;
   const activePrice = activePriceCents / 100;
   const activePriceLabel = formatUsd(activePriceCents);
@@ -135,7 +162,7 @@ export default function BundlePurchasePanel({
         <div className="flex flex-wrap items-center gap-3">
           {allOwned ? (
             <span className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-400">Owned</span>
-          ) : (
+          ) : canBuyBundle ? (
             <>
               {proEligible && (
                 <span className="text-sm text-text-muted">
@@ -145,12 +172,27 @@ export default function BundlePurchasePanel({
               )}
               <a
                 href={checkoutUrl}
-                onClick={() => trackBundleBeginCheckout(bundleSlug, activePrice, proEligible)}
+                onClick={() => { if (offer.ownedCount === 0) trackBundleBeginCheckout(bundleSlug, activePrice, proEligible); }}
                 className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary rounded-xl")}
               >
                 {`Buy Bundle · ${activePriceLabel}`}
               </a>
             </>
+          ) : ownedCount > 0 ? (
+            <div className="flex max-w-md flex-col gap-2 text-sm text-text">
+              <p>已拥有{ownedCount}/{templateSlugs.length}，请逐款购买剩余模板避免重复收费</p>
+              <ul className="flex flex-wrap gap-2">
+                {remainingSlugs.map((slug) => (
+                  <li key={slug}>
+                    <Link href={`/templates/${slug}`} className="rounded-lg bg-surface-raised px-3 py-1.5 text-cyan-accent underline">
+                      购买 {slug}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="text-sm text-text-muted">{error ? "Ownership status unavailable" : "Checking template ownership…"}</p>
           )}
         </div>
       </div>

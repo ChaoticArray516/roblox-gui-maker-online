@@ -5,9 +5,9 @@ import Link from "next/link";
 import { PaidTemplateCodeViewer } from "./PaidTemplateCodeViewer";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { trackTemplateBeginCheckout, trackTemplatePurchaseOnce } from "@/lib/analytics";
+import { trackTemplateBeginCheckout, trackTemplatePurchaseOnce, type PurchaseAnalyticsStatus } from "@/lib/analytics";
 
-export interface TemplateStatusPayload {
+export interface TemplateStatusPayload extends PurchaseAnalyticsStatus {
   authenticated: boolean;
   owned: boolean;
   access: string;

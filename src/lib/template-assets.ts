@@ -6,8 +6,10 @@ import { TEMPLATES } from "./templates";
 import { createClient } from "./supabase/server";
 import {
   getOwnedTemplatePurchase,
+  getPaidTemplateStatuses,
   getTemplateAccess,
   isActivePro,
+  type PaidTemplateStatusesResult,
   type TemplateAccess,
 } from "./template-entitlements";
 
@@ -26,7 +28,7 @@ export interface DownloadDependencies {
   getPurchaseDetails?: (
     userId: string,
     slug: string,
-  ) => Promise<{ orderId: string | null; discountApplied: boolean } | null>;
+  ) => Promise<{ orderId: string | null; discountApplied: boolean; bundleSlug?: string | null } | null>;
   cwd: () => string;
 }
 
@@ -99,6 +101,50 @@ async function loadFiles(
   };
 }
 
+export interface PaidEntitlementsRequestDependencies {
+  getUserId: () => Promise<string | null>;
+  getStatuses: (
+    userId: string | null,
+    slugs: string[],
+  ) => Promise<PaidTemplateStatusesResult>;
+}
+
+const defaultEntitlementsDependencies: PaidEntitlementsRequestDependencies = {
+  async getUserId() {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    return data.user?.id ?? null;
+  },
+  getStatuses: (userId, slugs) => getPaidTemplateStatuses(userId, slugs),
+};
+
+export async function handlePaidEntitlementsRequest(
+  request: Request,
+  overrides?: Partial<PaidEntitlementsRequestDependencies>,
+): Promise<Response> {
+  const deps = { ...defaultEntitlementsDependencies, ...overrides };
+  const raw = new URL(request.url).searchParams.get("slugs");
+  if (!raw || !raw.trim()) {
+    return jsonResponse({ error: "slugs is required", code: "INVALID_SLUGS" }, 400);
+  }
+  const parts = raw.split(",").map((part) => part.trim());
+  if (parts.some((part) => !part)) {
+    return jsonResponse({ error: "Invalid slug list", code: "INVALID_SLUGS" }, 400);
+  }
+  const slugs = [...new Set(parts)];
+  if (slugs.length > 15 || slugs.some((slug) => !getPaidTemplateBySlug(slug))) {
+    return jsonResponse({ error: "Invalid or too many slugs", code: "INVALID_SLUGS" }, 400);
+  }
+
+  try {
+    const userId = await deps.getUserId();
+    const result = await deps.getStatuses(userId, slugs);
+    return jsonResponse(result, 200);
+  } catch {
+    return jsonResponse({ error: "Entitlements temporarily unavailable", code: "ENTITLEMENTS_UNAVAILABLE" }, 503);
+  }
+}
+
 export async function handleTemplateDownload(
   request: Request,
   context: { params: Promise<{ slug: string }> },
@@ -128,6 +174,7 @@ export async function handleTemplateDownload(
           orderId: details.orderId,
           discountApplied: details.discountApplied,
           priceCents: product.priceCents,
+          bundleSlug: details.bundleSlug ?? null,
         });
       }
       if (!paid) {

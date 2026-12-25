@@ -204,6 +204,35 @@ test("refund full/equal revokes, partial records partial refund without revoking
   assert.equal(rpcCalls[2].args.p_order_id, "ord_bundle");
 });
 
+test("refund amount_paid fallback order.amount_paid -> tx.amount_paid -> tx.amount -> order.amount", async () => {
+  const rpcCalls: Array<{ name: string; args: Record<string, unknown> }> = [];
+  const service = {
+    from() { throw new Error("unexpected"); },
+    async rpc(name: string, args: Record<string, unknown>) {
+      rpcCalls.push({ name, args });
+      return { error: null };
+    },
+  };
+  const run = (id: string, object: Record<string, unknown>) =>
+    handleTemplateRevocation({
+      service, eventId: id, eventType: "refund.created",
+      eventCreatedAt: "2026-12-26T00:00:00.000Z", object, reason: "refund",
+    });
+
+  await run("e1", { status: "succeeded", refund_amount: 800, order: { id: "o", amount_paid: 1000 }, transaction: { amount_paid: 500 } });
+  assert.equal(rpcCalls[0].name, "record_creem_template_partial_refund");
+
+  await run("e2", { status: "succeeded", refund_amount: 500, order: { id: "o" }, transaction: { amount_paid: 600 } });
+  assert.equal(rpcCalls[1].name, "record_creem_template_partial_refund");
+  assert.equal(rpcCalls[1].args.p_amount_paid, 600);
+
+  await run("e3", { status: "succeeded", refund_amount: 950, order: { id: "o", amount: 1000 }, transaction: { amount: 900 } });
+  assert.equal(rpcCalls[2].name, "revoke_creem_template_purchase");
+
+  await run("e4", { status: "succeeded", refund_amount: 1000, order: { id: "o", amount: 1000 } });
+  assert.equal(rpcCalls[3].name, "revoke_creem_template_purchase");
+});
+
 test("dispute.created revokes whole order with reason=dispute and bundle RPC expands slugs", async () => {
   const rpcCalls: Array<{ name: string; args: Record<string, unknown> }> = [];
   const service = {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import BundlePurchasePanel from "@/components/templates/BundlePurchasePanel";
 import { BUNDLE_CONFIG, resolvePaidProduct } from "@/lib/paid-template-catalog";
@@ -23,7 +24,8 @@ export function resolveDashboardBundleProps(bundleSlug: string | null) {
 
 export default function DashboardBundleReturn() {
   const params = useSearchParams();
-  const props = resolveDashboardBundleProps(params.get("bundle"));
+  const bundleSlug = params.get("bundle");
+  const props = useMemo(() => resolveDashboardBundleProps(bundleSlug), [bundleSlug]);
   if (!props) return null;
   return <BundlePurchasePanel {...props} />;
 }

@@ -33,6 +33,7 @@ export interface PurchaseAnalyticsStatus {
   orderId?: string;
   discountApplied?: boolean;
   priceCents?: number;
+  bundleSlug?: string;
 }
 
 interface DedupStorage {
@@ -112,11 +113,13 @@ export function trackBundlePurchaseOnce(options: {
 }): boolean {
   const { checkoutSuccess, statuses, bundleSlug, templateSlugs, standardPriceCents, proPriceCents, storage } = options;
   if (!checkoutSuccess || templateSlugs.length === 0 || statuses.length !== templateSlugs.length) return false;
-  if (!statuses.every((item) => item.owned === true && Boolean(item.orderId?.trim()))) return false;
-  const orderIds = [...new Set(statuses.map((item) => item.orderId!.trim()))];
+  if (!templateSlugs.every((_, index) => statuses[index].owned === true)) return false;
+  const bundleRows = statuses.filter((item) => item.bundleSlug === bundleSlug);
+  if (bundleRows.length === 0 || !bundleRows.every((item) => Boolean(item.orderId?.trim()))) return false;
+  const orderIds = [...new Set(bundleRows.map((item) => item.orderId!.trim()))];
   if (orderIds.length !== 1) return false;
-  const discountApplied = statuses[0].discountApplied === true;
-  if (!statuses.every((item) => (item.discountApplied === true) === discountApplied)) return false;
+  const discountApplied = bundleRows[0].discountApplied === true;
+  if (!bundleRows.every((item) => (item.discountApplied === true) === discountApplied)) return false;
   const value = (discountApplied ? proPriceCents : standardPriceCents) / 100;
   return reportOrderOnce(orderIds[0], {
     transaction_id: orderIds[0],

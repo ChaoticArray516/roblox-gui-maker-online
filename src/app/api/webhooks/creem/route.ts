@@ -12,7 +12,11 @@ import {
   getCheckoutItemType,
   handleTemplateCheckoutCompleted,
   handleTemplateRevocation,
+  expireSubscriptionForDispute,
+  handleStringSubscriptionRefund,
+  extractSubscriptionRef,
   type WebhookServiceLike,
+  type SubscriptionEventServiceLike,
 } from "@/lib/creem-template-webhook";
 
 const SUBSCRIPTION_EVENTS = new Set<WebhookEventType>([
@@ -139,6 +143,14 @@ export async function POST(req: NextRequest) {
           eventCreatedAtIso,
           subscription,
         );
+      } else if (typeof subscription === "string" && subscription) {
+        await handleStringSubscriptionRefund({
+          service: getServiceClient() as unknown as SubscriptionEventServiceLike,
+          eventId: event.id,
+          eventCreatedAt: eventCreatedAtIso,
+          subscriptionId: subscription,
+          refundStatus: event.object.status,
+        });
       } else if (!subscription) {
         await handleTemplateRevocation({
           service: getServiceClient() as unknown as WebhookServiceLike,
@@ -154,14 +166,26 @@ export async function POST(req: NextRequest) {
       if (!eventCreatedAtIso) {
         return NextResponse.json({ error: "Invalid event timestamp" }, { status: 400 });
       }
-      await handleTemplateRevocation({
-        service: getServiceClient() as unknown as WebhookServiceLike,
-        eventId: event.id,
-        eventType: event.eventType,
-        eventCreatedAt: eventCreatedAtIso,
-        object: event.object,
-        reason: "dispute",
-      });
+      const disputeSubscription = extractSubscriptionRef(event.object);
+      if (disputeSubscription) {
+        await expireSubscriptionForDispute({
+          service: getServiceClient() as unknown as SubscriptionEventServiceLike,
+          eventId: event.id,
+          eventType: event.eventType,
+          eventCreatedAt: eventCreatedAtIso,
+          subscription: disputeSubscription,
+          proProductId: PRODUCTS.PRO_MONTHLY,
+        });
+      } else {
+        await handleTemplateRevocation({
+          service: getServiceClient() as unknown as WebhookServiceLike,
+          eventId: event.id,
+          eventType: event.eventType,
+          eventCreatedAt: eventCreatedAtIso,
+          object: event.object,
+          reason: "dispute",
+        });
+      }
     } else if (event.eventType === "checkout.completed") {
       const metadataItemType = getCheckoutItemType(event.object);
       if (metadataItemType === "template" || metadataItemType === "bundle") {

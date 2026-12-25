@@ -7,7 +7,7 @@ import { resolvePaidProduct } from "@/lib/paid-template-catalog";
 import { isActivePro, getOwnedPaidTemplateSlugs } from "@/lib/template-entitlements";
 import {
   parseCheckoutSearchParams,
-  isPaidAlreadyOwned,
+  hasPaidOwnershipConflict,
   buildPaidCheckoutMetadata,
   buildPaidSuccessPath,
 } from "@/lib/paid-checkout";
@@ -76,9 +76,18 @@ export async function GET(req: NextRequest) {
       }
 
       const ownedSlugs = await getOwnedPaidTemplateSlugs(user.id);
-      if (isPaidAlreadyOwned({ itemType, slugs: baseResolved.templateSlugs }, ownedSlugs)) {
+      if (hasPaidOwnershipConflict({ itemType, slugs: baseResolved.templateSlugs }, ownedSlugs)) {
+        if (itemType === "bundle") {
+          return NextResponse.json(
+            {
+              error: "BUNDLE_PARTIALLY_OWNED: You already own one or more templates in this bundle. Purchase the remaining templates individually.",
+              code: "BUNDLE_PARTIALLY_OWNED",
+            },
+            { status: 409 },
+          );
+        }
         return NextResponse.json(
-          { error: itemType === "bundle" ? "Bundle already owned" : "Template already owned" },
+          { error: "Template already owned", code: "TEMPLATE_ALREADY_OWNED" },
           { status: 409 },
         );
       }
@@ -119,6 +128,12 @@ export async function GET(req: NextRequest) {
       if (intentId && existingIntent?.checkout_url) {
         return NextResponse.redirect(existingIntent.checkout_url);
       }
+      if (intentId) {
+        return NextResponse.json(
+          { error: "CHECKOUT_IN_PROGRESS: A checkout session is already being created.", code: "CHECKOUT_IN_PROGRESS" },
+          { status: 409 },
+        );
+      }
       if (!intentId) {
         const { data: newIntent, error: newIntentError } = await service
           .from("checkout_intents")
@@ -130,28 +145,45 @@ export async function GET(req: NextRequest) {
           })
           .select("id")
           .single();
-        if (newIntentError) throw newIntentError;
+        if (newIntentError) {
+          if ((newIntentError as { code?: string }).code === "23505") {
+            return NextResponse.json(
+              { error: "CHECKOUT_IN_PROGRESS: A checkout session is already being created.", code: "CHECKOUT_IN_PROGRESS" },
+              { status: 409 },
+            );
+          }
+          throw newIntentError;
+        }
         intentId = newIntent.id as string;
       }
 
-      const checkout = await createCheckoutSession({
-        productId: resolvedProductId,
-        userId: user.id,
-        email: user.email ?? "",
-        requestId: intentId,
-        successUrl: new URL(
-          buildPaidSuccessPath({ itemType, templateSlug, bundleSlug }),
-          req.url,
-        ).toString(),
-        metadata: buildPaidCheckoutMetadata({
+      let checkout;
+      try {
+        checkout = await createCheckoutSession({
+          productId: resolvedProductId,
           userId: user.id,
-          itemType,
-          templateSlug,
-          bundleSlug,
-          isPro,
-          productRef: resolved.productRef,
-        }),
-      });
+          email: user.email ?? "",
+          requestId: intentId,
+          successUrl: new URL(
+            buildPaidSuccessPath({ itemType, templateSlug, bundleSlug }),
+            req.url,
+          ).toString(),
+          metadata: buildPaidCheckoutMetadata({
+            userId: user.id,
+            itemType,
+            templateSlug,
+            bundleSlug,
+            isPro,
+            productRef: resolved.productRef,
+          }),
+        });
+      } catch (createError) {
+        await service
+          .from("checkout_intents")
+          .update({ status: "failed", updated_at: new Date().toISOString() })
+          .eq("id", intentId);
+        throw createError;
+      }
       const checkoutUrl = (checkout as { checkoutUrl?: string }).checkoutUrl ?? null;
       if (!checkoutUrl) {
         return NextResponse.json(
@@ -211,6 +243,12 @@ export async function GET(req: NextRequest) {
     if (intentId && existingIntent?.checkout_url) {
       return NextResponse.redirect(existingIntent.checkout_url);
     }
+    if (intentId) {
+      return NextResponse.json(
+        { error: "CHECKOUT_IN_PROGRESS: A checkout session is already being created.", code: "CHECKOUT_IN_PROGRESS" },
+        { status: 409 },
+      );
+    }
     if (!intentId) {
       const { data: newIntent, error: newIntentError } = await service
         .from("checkout_intents")
@@ -222,17 +260,34 @@ export async function GET(req: NextRequest) {
         })
         .select("id")
         .single();
-      if (newIntentError) throw newIntentError;
+      if (newIntentError) {
+        if ((newIntentError as { code?: string }).code === "23505") {
+          return NextResponse.json(
+            { error: "CHECKOUT_IN_PROGRESS: A checkout session is already being created.", code: "CHECKOUT_IN_PROGRESS" },
+            { status: 409 },
+          );
+        }
+        throw newIntentError;
+      }
       intentId = newIntent.id as string;
     }
 
-    const checkout = await createCheckoutSession({
-      productId,
-      userId: user.id,
-      email: user.email ?? "",
-      requestId: intentId,
-      successUrl: new URL("/dashboard?checkout=success", req.url).toString(),
-    });
+    let checkout;
+    try {
+      checkout = await createCheckoutSession({
+        productId,
+        userId: user.id,
+        email: user.email ?? "",
+        requestId: intentId,
+        successUrl: new URL("/dashboard?checkout=success", req.url).toString(),
+      });
+    } catch (createError) {
+      await service
+        .from("checkout_intents")
+        .update({ status: "failed", updated_at: new Date().toISOString() })
+        .eq("id", intentId);
+      throw createError;
+    }
     const checkoutUrl =
       (checkout as { checkoutUrl?: string }).checkoutUrl ?? null;
     if (!checkoutUrl) {

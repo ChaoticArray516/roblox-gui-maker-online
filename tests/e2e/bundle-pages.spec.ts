@@ -40,19 +40,19 @@ test.describe("Bundle landing pages", () => {
     }
   });
 
-  test("checkout=success polls at most 5 times and never unlocks from query alone", async ({ page }) => {
-    let firstSlugCalls = 0;
+  test("checkout=success polls entitlements in one request per attempt up to 5 times and never unlocks from query alone", async ({ page }) => {
+    let entitlementsCalls = 0;
     let jsonFormatRequests = 0;
     page.on("request", (req) => { if (req.url().includes("format=json")) jsonFormatRequests += 1; });
-    await page.route("**/api/templates/**", async (route) => {
-      const url = route.request().url();
-      if (!url.includes("format=status")) return route.abort();
-      if (url.includes("/steal-egg-raid-kit/")) firstSlugCalls += 1;
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: true, owned: false, access: "purchase_required" }) });
+    await page.route("**/api/templates/entitlements*", async (route) => {
+      entitlementsCalls += 1;
+      const slugs = ["steal-egg-raid-kit", "anime-gacha-rng-ui", "limited-restock-store"];
+      const items = Object.fromEntries(slugs.map((slug) => [slug, { authenticated: true, owned: false, access: "purchase_required", proEligible: false }]));
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: true, proEligible: false, items }) });
     });
     await page.goto("/bundles/simulation-3-pack?checkout=success");
     await expect(page.getByText("Checking purchase status…")).toBeHidden({ timeout: 20_000 });
-    expect(firstSlugCalls).toBe(5);
+    expect(entitlementsCalls).toBe(5);
     await expect(page.getByText("Owned", { exact: true })).toHaveCount(0);
     await expect(page.getByText("0/3 owned", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Buy Bundle/ })).toBeVisible();
@@ -61,13 +61,21 @@ test.describe("Bundle landing pages", () => {
 
   test("Pro pricing, partial ownership and full ownership states", async ({ page }) => {
     let mode: "pro-partial" | "all" = "pro-partial";
-    await page.route("**/api/templates/**", async (route) => {
-      const owned = mode === "all" || route.request().url().includes("steal-egg-raid-kit");
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: true, owned, access: owned ? "owned" : "purchase_required", proEligible: !owned }) });
+    await page.route("**/api/templates/entitlements*", async (route) => {
+      const slugs = ["steal-egg-raid-kit", "anime-gacha-rng-ui", "limited-restock-store"];
+      const items = Object.fromEntries(slugs.map((slug, index) => {
+        const owned = mode === "all" || index === 0;
+        return [slug, { authenticated: true, owned, access: owned ? "owned" : "purchase_required", proEligible: !owned }];
+      }));
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ authenticated: true, proEligible: mode !== "all", items }) });
     });
     await page.goto("/bundles/simulation-3-pack");
-    await expect(page.getByText("1/3 owned", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Buy Bundle · \$17\.49/ })).toBeVisible();
+    const bundlePanel = page.locator('section[aria-labelledby="bundle-access-heading"]');
+    await expect(bundlePanel.getByText("1/3 owned", { exact: true })).toBeVisible();
+    await expect(bundlePanel.getByText("已拥有1/3，请逐款购买剩余模板避免重复收费", { exact: true })).toBeVisible();
+    await expect(bundlePanel.getByRole("link", { name: /Buy Bundle/ })).toHaveCount(0);
+    await expect(bundlePanel.locator('a[href="/templates/anime-gacha-rng-ui"]')).toBeVisible();
+    await expect(bundlePanel.locator('a[href="/templates/limited-restock-store"]')).toBeVisible();
     mode = "all";
     await page.getByRole("button", { name: "Retry status" }).count().then(async (count) => {
       if (count) await page.getByRole("button", { name: "Retry status" }).click();
