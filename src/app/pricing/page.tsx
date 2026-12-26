@@ -37,7 +37,8 @@ export default function PricingPage() {
       <head>
         <PricingJsonLd />
       </head>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-6 py-24">
+      <main className="bg-ambient-mesh flex-1">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-20">
       <header className="space-y-4 text-center">
         <h1 className="font-display text-4xl font-semibold tracking-tight text-text">
           Roblox GUI Maker Pricing — Free & Pro Plans
@@ -50,8 +51,21 @@ export default function PricingPage() {
         {PRICING_PLANS.map((plan) => (
           <article
             key={plan.id}
-            className="flex flex-col gap-4 rounded-2xl border border-glass-border bg-surface p-8"
+            className={cn(
+              "relative flex flex-col gap-4 rounded-2xl p-8",
+              plan.highlighted ? "glass-card-glow" : "glass-card",
+            )}
           >
+            <div className="flex items-center justify-between">
+              <span className="rounded-full border border-glass-border bg-bg/60 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                {plan.highlighted ? "Pro Tier" : "Free Tier"}
+              </span>
+              {plan.highlighted && (
+                <span className="rounded-full bg-gradient-to-r from-brand-500 to-cyan-accent px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                  Most Popular
+                </span>
+              )}
+            </div>
             <h2 className="font-display text-2xl font-semibold text-text">{plan.name}</h2>
             <p className="text-3xl font-semibold text-text">
               ${plan.priceUSD}
@@ -66,10 +80,8 @@ export default function PricingPage() {
               <CheckoutButton
                 href={`/api/checkout?productId=${PRODUCTS.PRO_MONTHLY}`}
                 className={cn(
-                  buttonVariants({
-                    variant: plan.highlighted ? "default" : "outline",
-                    size: "lg",
-                  }),
+                  buttonVariants({ size: "lg" }),
+                  "btn-glow-cyan-brand rounded-xl",
                 )}
               >
                 {plan.ctaLabel}
@@ -79,10 +91,8 @@ export default function PricingPage() {
               <a
                 href={`mailto:${SUPPORT_EMAIL}?subject=Roblox%20GUI%20Maker%20Pro%20inquiry`}
                 className={cn(
-                  buttonVariants({
-                    variant: plan.highlighted ? "default" : "outline",
-                    size: "lg",
-                  }),
+                  buttonVariants({ size: "lg" }),
+                  "btn-glow-cyan-brand rounded-xl",
                 )}
               >
                 Contact support about Pro
@@ -91,10 +101,8 @@ export default function PricingPage() {
               <Link
                 href={plan.ctaHref}
                 className={cn(
-                  buttonVariants({
-                    variant: plan.highlighted ? "default" : "outline",
-                    size: "lg",
-                  }),
+                  buttonVariants({ size: "lg", variant: "outline" }),
+                  "glass-card rounded-xl hover:border-cyan-accent/50",
                 )}
               >
                 {plan.ctaLabel}
@@ -109,7 +117,7 @@ export default function PricingPage() {
         <h2 className="text-center font-display text-2xl font-semibold tracking-tight text-text">
           Compare plans
         </h2>
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-glass-border">
+        <div className="glass-card mt-6 overflow-x-auto rounded-2xl">
           <table className="w-full text-left text-sm">
             <thead className="bg-surface-raised text-text">
               <tr>
@@ -152,7 +160,7 @@ export default function PricingPage() {
           {PRICING_FAQ.map((item) => (
             <details
               key={item.q}
-              className="rounded-xl border border-glass-border bg-surface p-4"
+              className="glass-card rounded-xl p-4"
             >
               <summary className="cursor-pointer font-medium text-text">
                 {item.q}
@@ -169,6 +177,7 @@ export default function PricingPage() {
           .
         </p>
       </section>
+      </div>
     </main>
     </>
   );

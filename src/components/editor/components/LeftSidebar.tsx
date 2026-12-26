@@ -22,7 +22,7 @@ export function LeftSidebar({ activeTab, onSwitchTab }: { activeTab: Tab; onSwit
   ];
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-glass-border bg-surface">
+    <aside className="glass-card flex w-60 shrink-0 flex-col overflow-hidden rounded-2xl">
       {/* Tab bar */}
       <div className="flex border-b border-glass-border">
         {tabs.map((t) => {
@@ -33,7 +33,7 @@ export function LeftSidebar({ activeTab, onSwitchTab }: { activeTab: Tab; onSwit
               key={t.id}
               type="button"
               onClick={() => onSwitchTab(t.id)}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium transition-colors ${active ? "border-b-2 border-brand-500 text-text" : "text-text-muted hover:text-text"}`}
+              className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-medium transition-colors ${active ? "border-b-2 border-cyan-accent text-cyan-accent" : "text-text-muted hover:text-text"}`}
             >
               <Icon className="size-4" />
               {t.label}

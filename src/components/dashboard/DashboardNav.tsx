@@ -25,12 +25,18 @@ export function DashboardNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "relative flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
               active
-                ? "bg-surface-raised text-text"
-                : "text-text-muted hover:bg-surface hover:text-text",
+                ? "border border-brand-400/50 bg-brand-500/15 text-text shadow-[0_0_20px_-6px_rgba(109,93,251,0.55)]"
+                : "border border-transparent text-text-muted hover:bg-surface-raised/60 hover:text-text",
             )}
           >
+            {active && (
+              <span
+                aria-hidden
+                className="absolute -left-2 top-2 bottom-2 w-1 rounded-full bg-cyan-accent shadow-[0_0_10px_#22D3EE]"
+              />
+            )}
             {item.label}
           </Link>
         );

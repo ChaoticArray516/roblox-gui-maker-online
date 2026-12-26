@@ -115,6 +115,13 @@ export default function RootLayout({
     >
       <head>
         <link rel="dns-prefetch" href="https://tr.rbxcdn.com" />
+        <script
+          src="https://www.pvuv.ai/f.js"
+          data-site="62yAovfi"
+          data-api="https://in.pvuv.ai"
+          defer
+          fetchPriority="low"
+        />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground antialiased">
         <Header />

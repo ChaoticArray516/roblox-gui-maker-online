@@ -2,7 +2,7 @@
 export function ToolIslandSkeleton() {
   return (
     <div
-      className="rounded-2xl border border-glass-border bg-surface p-6"
+      className="glass-card-glow rounded-2xl p-6"
       aria-hidden="true"
     >
       <div className="h-4 w-32 rounded bg-surface-raised" />

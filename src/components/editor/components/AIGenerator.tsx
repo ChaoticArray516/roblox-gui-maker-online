@@ -25,8 +25,10 @@ import type { AIGenerationRequest } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { trackEvent } from "@/lib/analytics";
-import { currentPathAsNext } from "@/lib/auth-next";
+import { currentPathAsNext, sanitizeNext } from "@/lib/auth-next";
 import Link from "next/link";
+import { CreditLimitModal } from "./CreditLimitModal";
+import { Check, Circle } from "lucide-react";
 
 const GUI_TYPES: { value: AIGenerationRequest["guiType"]; label: string }[] = [
   { value: "menu", label: "Main Menu" },
@@ -87,6 +89,8 @@ export function AIGenerator() {
   const [percent, setPercent] = useState(0);
   const [success, setSuccess] = useState<string | null>(null);
   const [needUpgrade, setNeedUpgrade] = useState(false);
+  const [upgradeUrl, setUpgradeUrl] = useState("/pricing");
+  const [autoSaved, setAutoSaved] = useState(false);
 
   // SOP-3H-09: 登录态 + 积分门槛
   const [authState, setAuthState] = useState<{
@@ -207,10 +211,10 @@ export function AIGenerator() {
 
   // SOP-3X-05: 生成成功自动落库（upsert 语义同 Toolbar handleSave）；
   // 失败降级 notice 不阻塞成功横幅——草稿层 debounce 已兜底，用户可手动 Save 重试
-  const autoSaveProject = async (userId: string) => {
+  const autoSaveProject = async (userId: string, exportedProject: string) => {
     try {
       const supabase = createClient();
-      const guiJson = JSON.parse(actions.exportJSON());
+      const guiJson = JSON.parse(exportedProject);
       if (projectId) {
         const { error } = await supabase
           .from("projects")
@@ -231,6 +235,7 @@ export function AIGenerator() {
         }
       }
       actions.clearDraft(); // 与 Toolbar 落库成功同一清除时机（Toolbar.tsx:139 先例）
+      setAutoSaved(true);
       trackEvent("project_saved", { source: "auto" });
     } catch (e) {
       console.error("Auto-save failed:", e);
@@ -245,6 +250,8 @@ export function AIGenerator() {
     setError(null);
     setSuccess(null);
     setNeedUpgrade(false);
+    setUpgradeUrl("/pricing");
+    setAutoSaved(false);
 
     // SOP-3X-03: 埋点——生成开始（重置凭证/计时）
     generationIdRef.current = null;
@@ -277,8 +284,12 @@ export function AIGenerator() {
 
       if (response.status === 402) {
         // 积分不足
-        const body = await response.json().catch(() => ({}));
-        setError(body.error ?? "Out of AI credits. Upgrade to Pro.");
+        const body = (await response.json().catch(() => ({}))) as {
+          error?: string;
+          upgradeUrl?: string;
+        };
+        setUpgradeUrl(sanitizeNext(body.upgradeUrl, "/pricing"));
+        setError(body.error ?? "Out of AI credits. View Pro plans for unlimited generations.");
         setNeedUpgrade(true);
         // GA4-07: 402 曝光事件
         trackEvent("out_of_credits", { plan: authState.isPro ? "pro" : "free" });
@@ -334,7 +345,10 @@ export function AIGenerator() {
       });
 
       actions.importJSON(importPayload);
-      setSuccess(`Generated ${elements.length} element${elements.length === 1 ? "" : "s"}`);
+      setSuccess(
+        `Generated ${elements.length} element${elements.length === 1 ? "" : "s"}` +
+          (freeFirstRef.current ? " · First live generation free" : ""),
+      );
       // SOP-3X-03: 埋点——生成完成（mock = 匿名 Mock 或回退 Mock，均无 X-Generation-Id 头）
       trackEvent("generation_completed", {
         is_first: freeFirstRef.current,
@@ -343,7 +357,7 @@ export function AIGenerator() {
       });
       // SOP-3X-05: 已登录真生成 → 自动落库（匿名/Mock 跳过——guest 数据不落库）
       if (authState.loggedIn && authState.userId && generationIdRef.current) {
-        void autoSaveProject(authState.userId);
+        void autoSaveProject(authState.userId, importPayload);
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
@@ -366,7 +380,11 @@ export function AIGenerator() {
         setError(
           refundedRef.current
             ? "Generation failed — your credit has been refunded."
-            : err.message,
+            : freeFirstRef.current
+              ? "Generation failed — your free first generation wasn't charged."
+              : !generationIdRef.current
+                ? "Generation failed — no credit was used. Please try again."
+                : err.message,
         );
       } else {
         setError("Failed to generate GUI");
@@ -558,9 +576,7 @@ export function AIGenerator() {
         disabled={!prompt.trim() && !generating}
         className={classNames(
           "flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white transition-colors",
-          generating
-            ? "bg-amber-500 hover:bg-amber-400"
-            : "bg-cyan-accent hover:bg-cyan-400",
+          generating ? "bg-amber-500 hover:bg-amber-400" : "btn-glow-cyan-brand",
         )}
       >
         {generating ? (
@@ -580,7 +596,7 @@ export function AIGenerator() {
       {/* SOP-3H-09: 积分/登录态提示 */}
       {!authState.loggedIn && (
         <div className="rounded-md bg-surface-raised px-2 py-1.5 text-[10px] text-text-muted">
-          You are generating a demo.{" "}
+          Demo mode (no login required, free Luau export).{" "}
           <Link
             href={`/auth/login?next=${encodeURIComponent(currentPathAsNext())}`}
             onClick={(e) => {
@@ -592,59 +608,83 @@ export function AIGenerator() {
           >
             Log in
           </Link>{" "}
-          to save projects and use live AI.
+          to save projects to the cloud and get 50 live AI credits/month.
         </div>
       )}
       {authState.loggedIn && !authState.isPro && authState.credits !== null && (
         <div className="text-[10px] text-text-muted">
-          {authState.credits} AI credits remaining this month
+          {authState.credits} of 50 AI credits {authState.credits <= 5 ? "left" : "remaining"} this month
+          {authState.credits > 0 && authState.credits <= 5 && (
+            <>
+              {" · "}
+              <Link href="/pricing" className="text-cyan-accent hover:underline">
+                View Pro plans
+              </Link>
+            </>
+          )}
         </div>
       )}
       {authState.loggedIn && authState.isPro && (
-        <div className="text-[10px] text-text-muted">Pro plan — unlimited generations</div>
+        <div className="text-[10px] text-text-muted">Pro plan — unlimited AI generations</div>
       )}
-      {/* SOP-3T-06: 402 弹出 CTA —— 未登录场景升级「保存作品 + 升级」双价值主张（仅文案区） */}
-      {needUpgrade && !authState.loggedIn && (
-        <div className="rounded-md bg-amber-500/10 px-2 py-2 text-xs text-amber-400">
-          <p className="font-semibold">You&apos;ve used all 50 free credits</p>
-          <p className="mt-1 text-amber-400/80">
-            Log in to save your designs and claim monthly credits — your work
-            stays in the editor.
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <Link
-              href={`/auth/login?next=${encodeURIComponent(currentPathAsNext())}`}
-              className="rounded-md bg-amber-500/20 px-2 py-1 font-semibold hover:bg-amber-500/30"
-            >
-              Save My Work
-            </Link>
-            <Link href="/pricing" className="font-semibold underline">
-              Upgrade to Pro
-            </Link>
-          </div>
-        </div>
-      )}
-      {needUpgrade && authState.loggedIn && (
-        <div className="flex items-center justify-between gap-1.5 rounded-md bg-amber-500/10 px-2 py-1.5 text-xs text-amber-400">
-          <span>Out of credits</span>
-          <Link href="/pricing" className="font-semibold underline">
-            Upgrade to Pro
-          </Link>
-        </div>
-      )}
+      {/* UPG-26: 402 额度耗尽 → 玻璃拟态模态（文案/链接契约同原内联卡片） */}
+      <CreditLimitModal
+        open={needUpgrade}
+        loggedIn={authState.loggedIn}
+        upgradeUrl={upgradeUrl}
+        onClose={() => {
+          setNeedUpgrade(false);
+          setError(null);
+        }}
+      />
 
       {generating && (
-        <div className="rounded-md bg-surface-raised px-2 py-1.5 text-[10px] text-text-muted">
-          <div className="flex items-center gap-1.5">
-            <Loader2 className="size-3 animate-spin" />
-            {STAGES[stageIdx]}
+        <div className="rounded-xl border border-cyan-accent/35 bg-bg/75 p-3.5 shadow-[0_0_24px_-8px_rgba(34,211,238,0.35)]">
+          <div
+            className="flex items-center justify-between text-xs font-semibold text-text"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Loader2 className="size-3.5 animate-spin text-cyan-accent" />
+              Step {stageIdx + 1}/{STAGES.length}: {STAGES[stageIdx]}
+            </span>
+            <span className="font-mono text-cyan-accent">{Math.round(percent)}%</span>
           </div>
-          <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-glass-border">
-            <div
-              className="h-full bg-cyan-accent transition-[width] duration-200"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
+          <progress
+            className="progress-brand mt-2.5 h-1.5 w-full"
+            max={100}
+            value={Math.round(percent)}
+            aria-label="AI generation progress"
+          />
+          <ul className="mt-3 space-y-1.5 text-[11px]">
+            {STAGES.map((label, idx) => {
+              const done = idx < stageIdx;
+              const active = idx === stageIdx;
+              return (
+                <li
+                  key={label}
+                  className={classNames(
+                    "flex items-center gap-2",
+                    done
+                      ? "text-text"
+                      : active
+                        ? "font-medium text-cyan-accent"
+                        : "text-text-muted/60",
+                  )}
+                >
+                  {done ? (
+                    <Check className="size-3.5 text-cyan-accent" />
+                  ) : active ? (
+                    <Loader2 className="size-3.5 animate-spin text-cyan-accent" />
+                  ) : (
+                    <Circle className="size-3 text-text-muted/40" />
+                  )}
+                  <span>{label}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 
@@ -659,6 +699,7 @@ export function AIGenerator() {
         <div className="flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2 py-1.5 text-xs text-emerald-400">
           <CheckCircle2 className="size-3.5 shrink-0" />
           {success}
+          {autoSaved && " · Saved to cloud"}
         </div>
       )}
     </div>

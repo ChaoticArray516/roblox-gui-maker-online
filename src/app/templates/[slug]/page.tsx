@@ -88,7 +88,8 @@ export default async function TemplateDetailPage({
           faqs={detail?.faqs}
         />
       </head>
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-24">
+      <main className="bg-ambient-mesh flex-1">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-20">
         <Breadcrumb
           items={[
             { name: "Home", url: "/" },
@@ -105,7 +106,9 @@ export default async function TemplateDetailPage({
           <span className="rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-text">
             {tpl.category}
           </span>
-          <span>{getTemplatePriceLabel(tpl)}</span>
+          <span className="badge-free-cyan rounded-full px-2.5 py-1 text-xs font-medium">
+            {getTemplatePriceLabel(tpl)}
+          </span>
           <span className="text-xs text-text-muted">
             Open in editor for free · Export clean Luau at no cost
           </span>
@@ -116,7 +119,7 @@ export default async function TemplateDetailPage({
           {tpl.images.map((src, i) => (
             <figure
               key={src}
-              className="overflow-hidden rounded-xl border border-glass-border bg-surface-raised"
+              className="glass-card overflow-hidden rounded-xl"
             >
               <Image
                 src={tpl.previewImage}
@@ -136,15 +139,18 @@ export default async function TemplateDetailPage({
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/editor?template=${tpl.slug}`}
-            className={cn(buttonVariants({ size: "lg" }))}
+            className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary rounded-xl")}
           >
             Open in Web Editor
           </Link>
           <Link
             href="/plugin"
-            className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+            className={cn(
+              buttonVariants({ size: "lg", variant: "outline" }),
+              "glass-card rounded-xl",
+            )}
           >
-            Join Studio plugin waitlist
+            {tpl.slug === "main-menu" ? "Studio plugin (coming soon)" : "Join Studio plugin waitlist"}
           </Link>
         </div>
 
@@ -153,7 +159,7 @@ export default async function TemplateDetailPage({
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
             Live preview
           </h2>
-          <div className="mt-4 h-[560px] w-full overflow-hidden rounded-2xl border border-glass-border">
+          <div className="glass-card mt-4 h-[560px] w-full overflow-hidden rounded-2xl">
             <TemplateLivePreview
               templateName={tpl.name}
               description={tpl.description}
@@ -164,7 +170,7 @@ export default async function TemplateDetailPage({
         </section>
 
         {/* Differentiator note */}
-        <p className="rounded-xl border border-cyan-accent/30 bg-surface-raised px-4 py-3 text-sm text-text">
+        <p className="glass-card rounded-xl border-cyan-accent/30 px-4 py-3 text-sm text-text">
           <strong className="text-cyan-accent">Includes real, production-ready Luau logic</strong>{" "}
           — not a static mockup.
         </p>
@@ -178,6 +184,14 @@ export default async function TemplateDetailPage({
               <li key={feature}>• {feature}</li>
             ))}
           </ul>
+          {detail?.whatsInsideLink && (
+            <p className="mt-4 text-base text-text-muted">
+              <InternalLink
+                href={detail.whatsInsideLink.href}
+                anchorText={detail.whatsInsideLink.label}
+              />
+            </p>
+          )}
         </section>
 
         {/* SOP-3L-02: How to Use */}
@@ -200,7 +214,7 @@ export default async function TemplateDetailPage({
               {detail.codeSteps.map((s, i) => (
                 <li
                   key={s.step}
-                  className="flex gap-4 rounded-2xl border border-glass-border bg-surface p-5"
+                  className="glass-card flex gap-4 rounded-2xl p-5"
                 >
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-raised font-semibold text-cyan-accent">
                     {i + 1}
@@ -242,6 +256,22 @@ export default async function TemplateDetailPage({
           </div>
         </section>
 
+        {detail?.extraSections?.map((section) => (
+          <section key={section.heading}>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
+              {section.heading}
+            </h2>
+            <p className="mt-3 text-base leading-7 text-text-muted">{section.body}</p>
+            {section.links && section.links.length > 0 && (
+              <p className="mt-3 flex flex-wrap gap-4 text-base">
+                {section.links.map((link) => (
+                  <InternalLink key={link.href} href={link.href} anchorText={link.label} />
+                ))}
+              </p>
+            )}
+          </section>
+        ))}
+
         {/* SOP-3L-04: FAQ */}
         {detail && detail.faqs.length > 0 && (
           <section>
@@ -254,7 +284,7 @@ export default async function TemplateDetailPage({
 
         {/* SOP-3L-06: Internal links */}
         {detail && detail.internalLinks.length > 0 && (
-          <section className="rounded-2xl border border-glass-border bg-surface p-6">
+          <section className="glass-card rounded-2xl p-6">
             <h2 className="font-display text-2xl font-semibold text-text">Keep going</h2>
             <ul className="mt-4 flex flex-col gap-2">
               {detail.internalLinks.map((link) => (
@@ -277,7 +307,7 @@ export default async function TemplateDetailPage({
                 <li key={st.slug}>
                   <Link
                     href={`/templates/${st.slug}`}
-                    className="block rounded-2xl border border-glass-border bg-surface p-4 transition-colors hover:border-cyan-accent/40"
+                    className="glass-card block rounded-2xl p-4 transition-all hover:-translate-y-0.5 hover:border-cyan-accent/40"
                   >
                     <figure className="overflow-hidden rounded-lg bg-surface-raised">
                       <Image
@@ -303,8 +333,29 @@ export default async function TemplateDetailPage({
                 </li>
               ))}
             </ul>
+            {detail?.similarExtraLink && (
+              <p className="mt-4 text-base">
+                <InternalLink
+                  href={detail.similarExtraLink.href}
+                  anchorText={detail.similarExtraLink.label}
+                />
+              </p>
+            )}
           </section>
         )}
+
+        {detail?.extraSections?.length ? (
+          <div className="glass-card flex flex-wrap items-center gap-4 rounded-2xl p-6">
+            <Link
+              href={`/editor?template=${tpl.slug}`}
+              className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary rounded-xl")}
+            >
+              Open in Web Editor
+            </Link>
+            <InternalLink href="/" anchorText="Roblox GUI maker" className="text-base" />
+          </div>
+        ) : null}
+      </div>
       </main>
     </>
   );

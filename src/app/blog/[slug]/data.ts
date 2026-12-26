@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/site-config";
-import type { FAQItem } from "@/lib/types";
+import type { FAQItem, InternalLinkConfig } from "@/lib/types";
 
 export const POST_SLUGS = [
   "best-roblox-ui-maker-no-coding",
@@ -33,7 +33,8 @@ export type BlogSection =
       cta?: { variant: "primary" | "secondary" | "editor" | "template" | "waitlist" | "next"; href: string; label: string };
     }
   | { type: "faq"; items: FAQItem[] }
-  | { type: "list"; items: string[]; ordered?: boolean };
+  | { type: "list"; items: string[]; ordered?: boolean }
+  | { type: "links"; links: InternalLinkConfig[] };
 
 export interface BlogPostData {
   slug: PostSlug;
@@ -748,119 +749,146 @@ Players.PlayerRemoving:Connect(saveInventory)`,
   },
   "how-to-create-roblox-gui": {
     slug: "how-to-create-roblox-gui",
-    title: "How to Create Roblox GUI from Scratch (2026)",
+    title: "Roblox GUI Tutorial: Build Your First Menu",
     description:
-      "Learn how to create a Roblox GUI from scratch: ScreenGui, Frame, TextLabel, Scale vs Offset, and getting your UI into Studio. No prior experience needed.",
-    targetKeyword: "how to create roblox gui",
+      "Follow this Roblox GUI tutorial to build a menu from scratch with ScreenGui, Frames, Scale sizing, and layout objects, then export clean Luau to Studio.",
+    targetKeyword: "roblox gui tutorial",
     publishedAt: "2026-07-21",
-    modifiedAt: "2026-07-21",
+    modifiedAt: "2026-12-25",
     authorName: "Roblox GUI Maker Team",
     imageUrl: `${SITE_URL}/blog/how-to-create-roblox-gui.webp`,
-    keywords: ["how to create roblox gui", "roblox gui design beginner", "roblox gui tutorial"],
-    content: `If you want to learn how to create Roblox GUI screens from scratch, this guide walks you from zero to a working menu with ScreenGui, Frame, TextLabel, and Scale vs Offset. No prior experience is needed.`,
+    keywords: ["roblox gui tutorial", "how to create roblox gui", "roblox menu beginner"],
+    content: `This Roblox GUI tutorial walks you from an empty project to a working menu built with ScreenGui, Frames, and layout objects. You will learn Scale-based sizing, phone screen testing, and two ways to export clean Luau into StarterGui.`,
     sections: [
-      { type: "heading", level: 2, text: "What is a Roblox GUI?" },
+      { type: "heading", level: 2, text: "Before you start" },
       {
         type: "text",
-        body: "A GUI (Graphical User Interface) in Roblox is anything drawn on the player's screen that is not part of the 3D world - menus, health bars, inventory panels, shop windows, and loading screens. Every GUI starts with a ScreenGui, which is the root container that tells Roblox \"draw these elements on the screen.\" Inside the ScreenGui you place Frames, TextLabels, TextButtons, ImageLabels, and layout objects. Think of ScreenGui as the canvas and the other objects as the paint.",
+        body: "This Roblox GUI tutorial uses a simple main menu with a title, two buttons, and a clean layout so you can focus on structure rather than decoration. You do not need prior Luau experience. If you want to follow inside Roblox Studio, open Studio, create a new Baseplate place, and open the Explorer and Properties windows from the View tab. Every GUI you build starts in StarterGui, which is the service that copies its contents into each player's PlayerGui when they join. Knowing that one rule saves the most common beginner frustration: building a ScreenGui in Workspace and wondering why nobody can see it.",
       },
-      { type: "heading", level: 2, text: "The three building blocks: ScreenGui, Frame, and TextLabel" },
       {
         type: "text",
-        body: "Every Roblox GUI, no matter how complex, is built from the same three objects. ScreenGui is the root - it goes under StarterGui and tells Roblox to render its children on screen. Frame is a rectangle container - you use it to group other elements, draw panels, and create layout structure. TextLabel is text on screen - titles, labels, instructions, anything that displays words. Once you understand these three, every other GUI object (TextButton, ImageLabel, ScrollingFrame) is a variation on the same idea. A TextButton is just a TextLabel you can click. An ImageLabel is just a Frame that shows a picture instead of a solid color.",
+        body: "A GUI in Roblox is anything drawn on the player's screen over the 3D world, such as menus, health bars, shops, and inventory panels. The root object is a ScreenGui, and inside it you place Frame containers, TextLabel text, TextButton buttons, and layout helpers like UIListLayout. If you prefer to build visually in a browser instead of dragging instances in Studio, you can follow the same hierarchy in Roblox GUI Maker and export the Luau at the end of this tutorial.",
+      },
+      { type: "heading", level: 2, text: "Building the frame hierarchy" },
+      {
+        type: "text",
+        body: "Start with one ScreenGui named MainMenuGui and set ResetOnSpawn to false if you want the menu to survive respawns. Inside it, add a single Frame named RootPanel to act as the visible menu card. A good starting Size is UDim2.new(0.4, 0, 0.45, 0), with AnchorPoint set to (0.5, 0.5) and Position at UDim2.new(0.5, 0, 0.5, 0). AnchorPoint moves the reference point to the center of the Frame, so setting Position to 0.5 on both axes centers the card on any screen instead of placing its top-left corner in the middle. Put your TextLabel title and TextButton buttons inside RootPanel rather than directly under ScreenGui so they scale with the panel.",
       },
       {
         type: "code",
         language: "lua",
-        filename: "StarterGui/MyFirstGui (LocalScript)",
-        code: `-- How to Create a Roblox GUI - Beginner Example
--- Place in: StarterGui (LocalScript)
-
+        filename: "StarterGui/MainMenuClient (LocalScript)",
+        code: `-- StarterGui LocalScript: root menu hierarchy
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 
--- Create the ScreenGui (root container)
 local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "MyFirstGui"
+screenGui.Name = "MainMenuGui"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = player:WaitForChild("PlayerGui")
 
--- Create a Frame (a visible panel)
 local panel = Instance.new("Frame")
-panel.Name = "Panel"
-panel.Size = UDim2.new(0.4, 0, 0.3, 0)
+panel.Name = "RootPanel"
+panel.Size = UDim2.new(0.4, 0, 0.45, 0)
 panel.Position = UDim2.new(0.5, 0, 0.5, 0)
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
 panel.Parent = screenGui
 
--- Add a TextLabel (text on the panel)
 local title = Instance.new("TextLabel")
-title.Name = "Title"
-title.Size = UDim2.new(1, 0, 0.3, 0)
-title.Position = UDim2.new(0, 0, 0, 0)
+title.Name = "MenuTitle"
+title.Size = UDim2.new(0.8, 0, 0.14, 0)
+title.Position = UDim2.new(0.1, 0, 0.05, 0)
 title.BackgroundTransparency = 1
-title.Text = "My First GUI"
+title.Text = "MY GAME"
 title.TextColor3 = Color3.fromRGB(255, 255, 255)
 title.TextScaled = true
+title.LayoutOrder = 1
 title.Parent = panel`,
       },
-      { type: "heading", level: 2, text: "Scale vs Offset: why your GUI breaks on mobile" },
+      { type: "heading", level: 2, text: "Adding layout" },
       {
         type: "text",
-        body: "The single biggest beginner mistake is sizing GUI elements with Offset (pixels) instead of Scale (percentages). If you set a button to 300 pixels wide, it looks fine on a 1920px monitor but nearly fills a 375px phone screen. Scale fixes this: a Size of UDim2.new(0.4, 0, 0.1, 0) means 40% of the parent width and 10% of the parent height, on any device. Use Scale for layout, Offset only for small fixed values like padding and borders. This one rule prevents 90% of mobile GUI bugs.",
-      },
-      { type: "heading", level: 2, text: "Adding your first button" },
-      {
-        type: "text",
-        body: "A TextButton is a TextLabel the player can click. You create it the same way as a TextLabel, then connect its MouseButton1Click event to a function that runs when the player taps it. This is how every menu Play button, shop Buy button, and settings toggle works. The connection fires on the client, so for anything that affects the game (starting a match, buying an item), you fire a RemoteEvent to the server to do the real work.",
+        body: "Instead of typing a separate Position for every button and nudging numbers until they stop overlapping, drop a UIListLayout inside RootPanel. Set its Padding to UDim.new(0.04, 0) and SortOrder to LayoutOrder, then give each button a LayoutOrder value. UIListLayout stacks children vertically and reflows automatically when you add, remove, or reorder a row. Use Scale for the button Size, for example UDim2.new(0.8, 0, 0.14, 0), and center the list with HorizontalAlignment = Enum.HorizontalAlignment.Center. Keep Offset for tiny fixed details only, such as a 6-pixel UIPadding or a 1-pixel stroke, because pixel widths that feel roomy on a 1920px monitor become cramped on a phone.",
       },
       {
         type: "code",
         language: "lua",
-        filename: "Adding a clickable button",
-        code: `-- Add a TextButton to the panel
+        filename: "Complete menu with title and Play button",
+        code: `-- StarterGui LocalScript: complete menu with title, layout, and Play button
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MainMenuGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local panel = Instance.new("Frame")
+panel.Name = "RootPanel"
+panel.Size = UDim2.new(0.4, 0, 0.45, 0)
+panel.Position = UDim2.new(0.5, 0, 0.5, 0)
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
+panel.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+panel.Parent = screenGui
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0.04, 0)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.Parent = panel
+
+local title = Instance.new("TextLabel")
+title.Name = "MenuTitle"
+title.Size = UDim2.new(0.8, 0, 0.14, 0)
+title.BackgroundTransparency = 1
+title.Text = "MY GAME"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextScaled = true
+title.LayoutOrder = 1
+title.Parent = panel
+
 local playButton = Instance.new("TextButton")
 playButton.Name = "PlayButton"
-playButton.Size = UDim2.new(0.6, 0, 0.3, 0)
-playButton.Position = UDim2.new(0.2, 0, 0.5, 0)
+playButton.Size = UDim2.new(0.8, 0, 0.14, 0)
 playButton.BackgroundColor3 = Color3.fromRGB(109, 93, 251)
 playButton.Text = "Play"
 playButton.TextColor3 = Color3.fromRGB(255, 255, 255)
 playButton.TextScaled = true
+playButton.LayoutOrder = 2
 playButton.Parent = panel
 
--- Connect the click event
 playButton.MouseButton1Click:Connect(function()
-	print("Player clicked Play!")
-	-- Fire a RemoteEvent to the server to start the game
+	print("Play pressed - fire a RemoteEvent here to start the match")
 end)`,
       },
-      { type: "heading", level: 2, text: "Getting your GUI into Studio" },
+      { type: "heading", level: 2, text: "Testing on phone" },
       {
         type: "text",
-        body: "Once your GUI is built, it needs to go into StarterGui so Roblox loads it for every player. In Studio, open the Explorer panel, find StarterGui, right-click, and insert a LocalScript. Paste your GUI code into that LocalScript. When you press Play, the script runs and builds the GUI on the player's screen. You can also build the GUI visually in Studio by inserting ScreenGui, Frame, and TextLabel instances directly in the Explorer, but writing it in code (like above) means you can generate it with a tool and paste it in one step.",
+        body: "Desktop preview alone hides the most common layout bugs. In Roblox Studio, use the Device Emulator on the Test tab and pick a narrow phone preset such as a 375-pixel-wide screen, then press Play to run your LocalScript on that viewport. Check that the RootPanel still fits without clipping, that text stays readable when TextScaled or UITextSizeConstraint is used, and that buttons have large tap targets. If a button looks tall and skinny on a phone, consider adding a UIAspectRatioConstraint or adjusting the Scale height rather than switching back to fixed pixel sizes. On a browser canvas, switching the device preset gives you the same check before you ever open Studio.",
       },
-      { type: "heading", level: 2, text: "Common beginner mistakes to avoid" },
+      { type: "heading", level: 2, text: "Exporting" },
       {
-        type: "list",
-        items: [
-          "Using Offset (pixels) for sizing instead of Scale (percentages) - breaks on mobile",
-          "Forgetting AnchorPoint when centering - the element's corner ends up at the center, not its middle",
-          "Putting GUI code in a regular Script instead of a LocalScript - GUIs must run on the client",
-          "Not parenting the ScreenGui to PlayerGui - the GUI never appears on screen",
-          "ResetOnSpawn left as true - the GUI resets every time the player respawns, losing state",
+        type: "text",
+        body: "You have two straightforward ways to get the finished menu into your game. By hand in Studio, insert a LocalScript directly under StarterGui and paste the Luau that builds your ScreenGui, Frame, and button instances; pressing Play runs it on the client and parents the ScreenGui to PlayerGui. If you built the menu in the Roblox GUI Maker web editor, click Export and copy the Client Luau or download the bundle, then paste that code into the same StarterGui LocalScript. From there, wire the Play button to a RemoteEvent in ReplicatedStorage so the server, rather than the LocalScript, handles starting the round.",
+      },
+      {
+        type: "links",
+        links: [
+          { href: "/templates", anchorText: "Roblox GUI templates" },
+          { href: "/blog/roblox-menu-script-tutorial", anchorText: "Roblox menu script tutorial" },
+          { href: "/guides/fix-gui-scaling", anchorText: "Roblox GUI scaling guide" },
         ],
       },
-      { type: "heading", level: 2, text: "Frequently asked questions" },
+      { type: "heading", level: 2, text: "FAQ" },
       {
         type: "faq",
         items: [
-          { question: "Do I need to know Luau to learn how to create Roblox GUI?", answer: "No. You can build a GUI visually in Roblox Studio by inserting ScreenGui, Frame, and TextLabel instances in the Explorer, or use a visual editor like Roblox GUI Maker that generates the Luau for you. Luau is only needed if you want to add interactivity like button clicks or animations." },
-          { question: "Where does my GUI code go in Studio?", answer: "Paste it into a LocalScript under StarterGui. StarterGui loads for every player when they join. The LocalScript runs on the client and builds the ScreenGui in the player's PlayerGui, which is what renders on their screen." },
-          { question: "Why does my GUI look different on phone and PC?", answer: "You probably sized it with Offset (pixels) instead of Scale (percentages). A 300-pixel button is small on a 1920px monitor but nearly fills a 375px phone. Use UDim2.new(0.4, 0, 0.1, 0) for 40% width and 10% height, and it will resize proportionally on any device." },
-          { question: "What is the difference between ScreenGui and Frame?", answer: "ScreenGui is the root container that tells Roblox to draw on screen - it goes under StarterGui. Frame is a rectangle inside the ScreenGui that you use to group elements and draw panels. Every GUI starts with one ScreenGui and fills it with Frames, TextLabels, and buttons." },
-          { question: "How to create Roblox GUI without Studio?", answer: "Yes. A visual editor like Roblox GUI Maker lets you drag frames, buttons, and text onto a canvas in your browser, then exports the Luau code. You paste that code into a LocalScript in Studio. The result is identical to building it by hand in Studio." },
+          { question: "What will I build in this Roblox GUI tutorial?", answer: "You will build a centered main menu card with a title and a Play button using one ScreenGui, a Frame, UIListLayout, and a LocalScript in StarterGui. The same steps also explain how to export that hierarchy from Roblox GUI Maker as Luau." },
+          { question: "Can I follow this Roblox GUI tutorial without knowing Luau?", answer: "Yes. You can paste the sample Luau into a StarterGui LocalScript as written to get a working menu, or build the layout visually in Roblox Studio's Explorer or the Roblox GUI Maker canvas and only edit button text and colors." },
+          { question: "Where does my GUI code go in Studio?", answer: "Put GUI-building code in a LocalScript under StarterGui. StarterGui replicates to each player's PlayerGui, and a LocalScript runs on the client where on-screen UI must be created." },
+          { question: "Why does my GUI look different on phone and PC?", answer: "Pixel (Offset) sizes stay fixed while screen sizes change. Use Scale values such as UDim2.new(0.4, 0, 0.14, 0) for containers and buttons, and keep AnchorPoint at (0.5, 0.5) for centered panels." },
+          { question: "Should I build GUI in a Script or a LocalScript?", answer: "Use a LocalScript for player UI. A server Script cannot create player-specific on-screen elements inside PlayerGui reliably; handle server actions from the button click by firing a RemoteEvent." },
         ],
       },
     ],
@@ -1148,21 +1176,21 @@ end)`,
   },
   "roblox-menu-script-tutorial": {
     slug: "roblox-menu-script-tutorial",
-    title: "Roblox Menu Script Tutorial: Main Menu System (2026)",
+    title: "How to Write a Roblox Menu Script in Luau",
     description:
-      "Build a Roblox menu script tutorial project: main menu with page switching, settings panel, and Tween transitions. Full Luau code for Play, Settings, Store.",
-    targetKeyword: "roblox menu script tutorial",
+      "Write a Roblox menu script in Luau with tab-based page switching, smooth Tween transitions, a settings panel, and a working Play button for StarterGui.",
+    targetKeyword: "roblox menu script",
     publishedAt: "2026-07-21",
-    modifiedAt: "2026-07-21",
+    modifiedAt: "2026-12-25",
     authorName: "Roblox GUI Maker Team",
     imageUrl: `${SITE_URL}/blog/roblox-menu-script-tutorial.webp`,
-    keywords: ["roblox menu script tutorial", "roblox main menu gui script", "roblox main menu template"],
-    content: `This Roblox menu script tutorial builds a main menu that does more than show a Play button: page switching, a settings panel, and smooth Tween transitions between screens. Full Luau code is included.`,
+    keywords: ["roblox menu script", "roblox menu script tutorial", "roblox main menu gui script"],
+    content: `This Roblox menu script tutorial shows how to write a clean Roblox menu script for a main menu with page switching, a settings panel, and smooth Tween transitions. Full Luau code is included.`,
     sections: [
       { type: "heading", level: 2, text: "Menu structure: one shell, many pages" },
       {
         type: "text",
-        body: "A good menu uses one shell Frame with a tab bar and a content area, and swaps the content panels when the player clicks a tab. Do not build separate full-screen menus for each page - that means duplicated transitions and more bugs. Instead, create one ScreenGui, put a tab bar on the left or top, and place each page (Play, Settings, Store) as a Frame inside the content area. Show one page and hide the rest; clicking a tab swaps which is visible with a Tween transition.",
+        body: "A well-structured Roblox menu script uses one shell Frame with a tab bar and a content area, and swaps the content panels when the player clicks a tab. Do not build separate full-screen menus for each page - that means duplicated transitions and more bugs. Instead, create one ScreenGui, put a tab bar on the left or top, and place each page (Play, Settings, Store) as a Frame inside the content area. Show one page and hide the rest; clicking a tab swaps which is visible with a Tween transition.",
       },
       { type: "heading", level: 2, text: "Page switching with Tween transitions" },
       {
@@ -1228,12 +1256,20 @@ end`,
         type: "text",
         body: "Most Roblox players are on phones, so the menu must work at 375px width. Use Scale-based sizing for every element, make buttons at least 60x60 logical pixels for imprecise taps, and use big, readable fonts (28+ for titles, 18+ for buttons). Test the tab bar on mobile - if tabs are too small to tap reliably, increase their size or move them to the bottom where thumbs reach easily.",
       },
+      {
+        type: "links",
+        links: [
+          { href: "/templates/main-menu", anchorText: "Roblox main menu template" },
+          { href: "/templates/settings", anchorText: "Roblox settings menu template" },
+          { href: "/templates", anchorText: "Roblox GUI templates" },
+        ],
+      },
       { type: "heading", level: 2, text: "Frequently asked questions" },
       {
         type: "faq",
         items: [
-          { question: "In this Roblox menu script tutorial, how do I switch between pages?", answer: "Use one shell Frame with a tab bar, and show/hide content pages as Frames. When the player clicks a tab, Tween the current page out and the new page in over 0.25-0.3 seconds. Track the current page in a variable so the switch is clean and no two pages show at once." },
-          { question: "How long should transitions be in a Roblox menu script tutorial?", answer: "0.2-0.3 seconds. Longer transitions feel slow, especially on mobile where players tap fast. Use Quad or Quint easing with Out direction so the transition starts fast and settles naturally." },
+          { question: "In this Roblox menu script, how do I switch between pages?", answer: "Use one shell Frame with a tab bar, and show/hide content pages as Frames. When the player clicks a tab, Tween the current page out and the new page in over 0.25-0.3 seconds. Track the current page in a variable so the switch is clean and no two pages show at once." },
+          { question: "How long should transitions be in a Roblox menu script?", answer: "0.2-0.3 seconds. Longer transitions feel slow, especially on mobile where players tap fast. Use Quad or Quint easing with Out direction so the transition starts fast and settles naturally." },
           { question: "How do I save menu settings across sessions?", answer: "Store settings in a table and save it to DataStore when the player changes a setting or leaves. Load it on join and apply the saved values to the sliders and toggles. Wrap DataStore calls in pcall so a failed save does not crash the game." },
           { question: "Should I use one ScreenGui or many for my menu?", answer: "Use one ScreenGui with one shell Frame. Build each page (Play, Settings, Store) as a Frame inside it, and swap which is visible on tab click. Separate ScreenGuis per page means duplicated transitions and more bugs." },
           { question: "How big should menu buttons be on mobile?", answer: "At least 60x60 logical pixels, ideally larger for the primary Play button. Kids and players on phones tap imprecisely, so bigger hit areas prevent mis-taps. Use Scale-based sizing so buttons stay proportional on any screen." },
@@ -1418,21 +1454,21 @@ list.Parent = menuContainer`,
   },
   "roblox-gui-scaling-problems": {
     slug: "roblox-gui-scaling-problems",
-    title: "Roblox GUI Scaling Problems: FAQ and Fixes (2026)",
+    title: "Fix Roblox GUI Scaling on Phones and Tablets",
     description:
-      "Fix any Roblox GUI scaling problem: why your UI breaks on mobile, the Scale vs Offset mistake, and rules for GUIs that work on every device.",
-    targetKeyword: "roblox gui scaling problem",
+      "Solve Roblox GUI scaling problems on phones and tablets. Fix Offset sizing mistakes, anchor frames correctly, and test responsive Scale layouts in Studio.",
+    targetKeyword: "roblox gui scaling",
     publishedAt: "2026-07-21",
-    modifiedAt: "2026-07-21",
+    modifiedAt: "2026-12-25",
     authorName: "Roblox GUI Maker Team",
     imageUrl: `${SITE_URL}/blog/roblox-gui-scaling-problems.webp`,
-    keywords: ["roblox gui scaling problem", "roblox ui hard to make", "roblox studio gui slow"],
-    content: `If your GUI looks perfect on your monitor but broken on your phone, you have a Roblox GUI scaling problem. These issues all trace back to sizing with Offset (pixels) instead of Scale (percentages).`,
+    keywords: ["roblox gui scaling", "roblox gui scaling problem", "roblox ui scaling"],
+    content: `Most Roblox GUI scaling problems come from sizing elements in Offset (pixels) instead of Scale (percentages). This guide shows how to fix Roblox GUI scaling on phones and tablets so panels, buttons, and text stay proportional.`,
     sections: [
       { type: "heading", level: 2, text: "Why does my GUI look tiny on mobile?" },
       {
         type: "text",
-        body: "Your GUI is sized with Offset (pixels), so it stays the same pixel size on every device. A 300-pixel button is small on a 1920px monitor but nearly fills a 375px phone. The fix is Scale: UDim2.new(0.4, 0, 0.1, 0) means 40% of the parent width and 10% of the parent height, on any screen size. Switch your Size and Position values from Offset to Scale and the layout resizes proportionally.",
+        body: "If Roblox GUI scaling looks wrong on a phone, the cause is usually Offset (pixels): elements sized that way stay the same pixel size on every device. A 300-pixel button is small on a 1920px monitor but nearly fills a 375px phone. The fix is Scale: UDim2.new(0.4, 0, 0.1, 0) means 40% of the parent width and 10% of the parent height, on any screen size. Switch your Size and Position values from Offset to Scale and the layout resizes proportionally.",
       },
       { type: "heading", level: 2, text: "Why is my GUI so hard to make?" },
       {
@@ -1464,6 +1500,14 @@ button.Position = UDim2.new(0.5, 0, 0.5, 0)`,
       {
         type: "text",
         body: "Three rules fix 90% of scaling problems. First, use Scale for Size and Position on every layout element - containers, buttons, panels. Second, set AnchorPoint before positioning so elements center and anchor correctly. Third, use UIAspectRatioConstraint on anything that must keep its proportions (avatars, icons, video frames). Test on the editor's device preview before exporting - if the layout breaks on a 375px phone, shrink the Scale values or restructure with UIListLayout. A fourth rule: avoid nesting too many Scale-based frames inside each other, because compound scaling can shrink text to unreadable sizes on small screens. Use UISizeConstraint to set a minimum pixel size on text labels so they never collapse below a readable threshold.",
+      },
+      {
+        type: "links",
+        links: [
+          { href: "/guides/fix-gui-scaling", anchorText: "fix Roblox GUI scaling step by step" },
+          { href: "/blog/how-to-create-roblox-gui", anchorText: "Roblox GUI tutorial" },
+          { href: "/templates", anchorText: "Roblox GUI templates" },
+        ],
       },
       { type: "heading", level: 2, text: "Frequently asked questions" },
       {

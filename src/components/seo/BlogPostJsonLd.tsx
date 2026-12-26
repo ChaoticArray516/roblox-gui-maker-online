@@ -18,6 +18,7 @@ export interface BlogPostJsonLdProps {
   authorName: string;
   imageUrl: string;
   keywords: string[];
+  includeBreadcrumb?: boolean;
 }
 
 export function BlogPostJsonLd({
@@ -30,6 +31,7 @@ export function BlogPostJsonLd({
   authorName,
   imageUrl,
   keywords,
+  includeBreadcrumb = true,
 }: BlogPostJsonLdProps) {
   const base = `${SITE_URL}/blog/${slug}`;
   const author = { "@type": "Person", name: authorName };
@@ -65,14 +67,14 @@ export function BlogPostJsonLd({
       image: imageUrl,
       inLanguage: "en-US",
     },
-    {
+    ...(includeBreadcrumb ? [{
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
         { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
         { "@type": "ListItem", position: 3, name: title },
       ],
-    },
+    }] : []),
   ];
 
   return <JsonLd data={graph} id="blog-post-jsonld" />;

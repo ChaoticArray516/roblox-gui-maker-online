@@ -16,6 +16,8 @@ export interface DocSection {
 export interface DocData {
   slug: DocSlug;
   title: string;
+  metaTitle?: string;
+  statusBadge?: string;
   description: string;
   /** sitemap lastmod（SOP-3V-04；3O-06 批次 2026-07-21） */
   modifiedAt: string;
@@ -70,26 +72,31 @@ Keyboard shortcuts: Ctrl+Z/Y for undo/redo, Ctrl+C/V/D for copy/paste/duplicate,
   },
   "plugin-guide": {
     slug: "plugin-guide",
-    modifiedAt: "2026-07-21",
-    title: "Plugin Guide",
-    description: "What the Roblox Studio plugin will do and how to join the waitlist.",
-    content: `The Roblox Studio plugin is currently planned and has not yet passed Roblox Creator Marketplace review. This guide explains what it will do, how the workflow will work, and what you can do today.
+    modifiedAt: "2026-12-25",
+    title: "Plugin Guide (Coming Soon)",
+    metaTitle: "Plugin Guide (Coming Soon)",
+    description: "See what the planned Roblox Studio plugin will do, how its one-click project import will work after review, and how you can export clean Luau today.",
+    content: `The Roblox Studio plugin is currently planned and has not yet passed Roblox Creator Marketplace review. This guide describes what it will do, how the planned workflow will work after release, and what you can do today.
 
-Current status: the plugin is on the waitlist. Visit the plugin page and join the waitlist to get an email the moment it is installable from the Roblox Creator Marketplace. Until then, you can export clean Luau from the editor and paste it into StarterGui manually - the output is identical.
+Current status: the plugin is not yet available and is on the waitlist. Once it passes review, visiting the plugin page and joining the waitlist will get you an email as soon as it becomes installable from the Roblox Creator Marketplace. Until then, you can export clean Luau from the web editor and paste it into a LocalScript under StarterGui manually - the exported code is the same code the plugin will import.
 
-What the plugin will do: once live, it will import your saved Roblox GUI Maker projects straight into Studio in one click. Instead of copy-pasting Luau, you pick a project from a list and the plugin builds the entire UI hierarchy as real instances in StarterGui.
+What the plugin will do: once live, it will import your saved Roblox GUI Maker projects straight into Studio in one click. Instead of copy-pasting Luau, you will pick a project from a list and the plugin will build the entire UI hierarchy as real instances in StarterGui.
 
-The planned workflow is four steps:
-1. Install the plugin from the Roblox Creator Marketplace. It will appear under the Plugins tab in Studio.
-2. Enable HttpService in Game Settings, under Security. This lets the plugin fetch your saved projects from the Roblox GUI Maker API. This is a one-time setup.
-3. Open the plugin toolbar button and sign in with the same account you use on the web editor. The plugin lists your saved projects.
-4. Select a project and click Import. The generated ScreenGui, Frames, TextLabels, TextButtons, and layout objects appear in StarterGui, ready to play.
+The planned workflow will have four steps after the plugin launches:
 
-Troubleshooting: if the Import button does nothing, first confirm HttpService is enabled - most import failures come from that setting being off. Second, confirm the project was saved in the editor (unsaved projects do not sync). Third, check that you are signed in with the same account on both the web editor and the plugin.
+1. You will install the plugin from the Roblox Creator Marketplace listing. Once installed, it will appear under the Plugins tab in Studio.
 
-Joining the waitlist: go to the plugin page and click Join Plugin Waitlist. You will be emailed when the plugin passes review. There is no cost to join, and the plugin will be free like the editor.
+2. You will enable HttpService in Game Settings under Security for your place. That setting will let the plugin fetch your saved projects from the Roblox GUI Maker API, and you will only need to set it once per place.
 
-In the meantime: export Luau from the editor and paste it into StarterGui. The paste workflow produces the same result as the plugin will, just with one extra manual step.`,
+3. You will click the plugin toolbar button and sign in with the same account you use on the web editor. The plugin window will then list your saved projects.
+
+4. You will select a project and click Import. The plugin will generate the ScreenGui, Frames, TextLabels, TextButtons, and layout objects in StarterGui, ready for Play testing.
+
+Planned troubleshooting: if the Import button ever does nothing after launch, you will first want to confirm that HttpService is enabled, because most import failures are expected to come from that setting being off. You should also confirm the project was saved in the web editor, since unsaved canvas changes will not sync, and check that you signed in with the same account on both the web editor and the plugin.
+
+Joining the waitlist: visit the plugin page and click Join Plugin Waitlist. You will be emailed when the plugin passes review. There is no cost to join the waitlist, and the plugin itself is planned to be free.
+
+What works today: export Luau from the browser editor and paste it into a LocalScript under StarterGui in Studio. That manual paste produces the same hierarchy the plugin will build later, with one extra copy-and-paste step.`,
   },
   "ai-generation-api": {
     slug: "ai-generation-api",
@@ -104,7 +111,7 @@ Prompt structure: the endpoint accepts a prompt plus three parameters - guiType 
 
 Model fallback: the endpoint tries a chain of models through OpenRouter (deepseek/deepseek-chat, then qwen/qwen-2.5-72b-instruct, then meta-llama/llama-3.3-70b-instruct). If all models fail, it refunds your credit and falls back to a Mock stream that generates a reasonable layout locally, so you are never charged for a failed generation.
 
-Credits: Free plan users get 50 AI generation credits per month, and each generation costs one credit. Pro plan users have unlimited generations. The endpoint checks your credit balance before generating. If you are logged in and out of credits, it returns a 402 error with an upgrade URL. Anonymous (not logged in) users get a free Mock stream with OpenRouter disabled, so you can try the AI before signing up - the Mock output is a sample layout, not a real AI generation.
+Credits: Free plan users get 50 AI generation credits per month, and each generation costs one credit. Pro plan users get Everything in Free, plus Unlimited AI generations and Priority email support. The endpoint checks your credit balance before generating. If you are logged in and out of credits, it returns a 402 error with an upgrade URL. Anonymous (not logged in) users get a free Mock stream with OpenRouter disabled, so you can try the AI before signing up - the Mock output is a sample layout, not a real AI generation.
 
 Errors: the endpoint streams Server-Sent Events. On success you get a stream of element chunks ending with [DONE]. On failure you get either a 402 (out of credits) or a refund plus Mock fallback. The refund happens automatically when all OpenRouter models fail, so your credit is only consumed on a successful generation.
 
@@ -112,25 +119,30 @@ Best practices: keep prompts specific about layout and elements, not about imple
   },
   "figma-import-guide": {
     slug: "figma-import-guide",
-    modifiedAt: "2026-07-21",
-    title: "Figma Import Guide",
-    description: "Convert Figma designs to Roblox GUI objects.",
-    content: `The Figma-to-Roblox converter is currently planned. This guide explains what it will do, how the workflow is planned, and how to join the waitlist to be notified when it launches.
+    modifiedAt: "2026-12-25",
+    title: "Figma Import Guide (Coming Soon)",
+    metaTitle: "Figma Import Guide (Coming Soon)",
+    statusBadge: "Planned",
+    description: "Explore the planned Figma to Roblox converter workflow, expected frame and asset mapping, and how to rebuild Figma designs in the editor today.",
+    content: `The Figma-to-Roblox converter is currently planned and has not shipped yet. This guide explains what the planned tool will do, how the future workflow will work once it launches, and what you can use today.
 
-Current status: the converter has not shipped yet. You can join the waitlist on the Figma to Roblox page and you will be emailed when the beta opens. Until then, the fastest path from a Figma design to a Roblox GUI is to describe the design in the AI panel or rebuild it on the canvas - both take minutes, not hours.
+Current status: the converter is not yet available. You can join the waitlist on the Figma to Roblox page and you will be emailed when the beta opens. Until then, the fastest path from a Figma design to a Roblox GUI is to describe the design in the AI panel or rebuild it on the canvas in the browser editor - both produce editable Luau today.
 
-What the converter will do: it will read a Figma file and map its layers to Roblox GUI objects. Figma Frames become ScreenGui and Frame instances, text layers become TextLabel and TextButton, image layers are uploaded to your Roblox library, and the layout is converted to Scale/Offset so it is responsive across devices.
+What the converter will do: once released, it will read a Figma file and map its layers to Roblox GUI objects. Figma Frames will become ScreenGui and Frame instances, text layers will become TextLabel and TextButton objects, image layers will be uploaded to your Roblox library, and the layout will be converted to Scale and Offset values so it stays responsive across screen sizes.
 
-The planned workflow is three steps:
-1. Upload your Figma design. Paste a public Figma file URL or connect your Figma account. The converter reads your frames, components, and image layers.
-2. Auto-convert and upload assets. Frames become Roblox GUI instances with matching names and hierarchy, text keeps its content and styling, and images are uploaded to your Roblox library automatically. Scale/Offset conversion keeps the layout responsive.
-3. Import via the Studio plugin. Once the Roblox GUI Maker Studio plugin is live, you pick the converted file and drop the UI into StarterGui in one click. Until the plugin ships, you export Luau and paste it manually.
+The planned workflow will have three steps after launch:
 
-Why this matters: today, moving a Figma design to Roblox means manually exporting PNGs, uploading them one by one, copying Asset IDs, and re-doing the Scale/Offset math by hand. That process is slow and error-prone. The converter collapses it into a single import step, and the output is real instances you can edit in Studio, not a flattened image.
+1. You will paste a public Figma file URL or connect your Figma account to start a conversion. The converter will read your frames, components, and image layers from that file.
 
-Joining the waitlist: visit the Figma to Roblox page and join the waitlist. You will be emailed when the beta opens for public Figma URLs, automatic asset upload, and Studio plugin import. There is no cost to join.
+2. The converter will then convert the layout and upload assets automatically. Frames will become Roblox GUI instances with matching names and hierarchy, text will keep its content and styling, and images will be uploaded to your Roblox library. Scale and Offset mapping will keep the resulting layout responsive.
 
-In the meantime: if you have a Figma design you need in Roblox now, describe it to the AI generator in plain text, or open the editor and rebuild it on the canvas. Both produce editable Luau you can paste into StarterGui.`,
+3. You will move the result into Studio. Once the separate Roblox GUI Maker Studio plugin is also live, you will be able to pick the converted file and import it into StarterGui. Until both features ship, you will export Luau and paste it manually into a LocalScript.
+
+Why the planned converter matters: moving a Figma design to Roblox by hand today means exporting PNGs, uploading them one by one, copying Asset IDs, and redoing Scale and Offset math yourself. The planned converter aims to replace those manual steps with a single conversion pass whose output is real instances you can edit in Studio rather than a flattened screenshot.
+
+Joining the waitlist: visit the Figma to Roblox page and join the waitlist to hear when beta testing opens for public Figma URLs, automatic asset upload, and plugin-based import. Joining costs nothing.
+
+Available today: if you have a Figma design you need in Roblox right now, describe its layout in plain text to the AI generator, or open the browser editor and rebuild the frames and buttons on the canvas. Both options give you editable Luau that you can paste into StarterGui immediately.`,
   },
   "template-developer-guide": {
     slug: "template-developer-guide",

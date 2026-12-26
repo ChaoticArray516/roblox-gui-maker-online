@@ -14,6 +14,8 @@ export interface DocsJsonLdProps {
   datePublished?: string;
   dateModified?: string;
   dependencies?: string;
+  url?: string;
+  id?: string;
 }
 
 export function DocsJsonLd({
@@ -22,14 +24,16 @@ export function DocsJsonLd({
   datePublished = "2026-06-19",
   dateModified = "2026-06-19",
   dependencies = "Next.js, React, Roblox Studio, Luau",
+  url = `${SITE_URL}/docs`,
+  id = `${SITE_URL}/docs/#techarticle`,
 }: DocsJsonLdProps) {
   const graph: Record<string, unknown>[] = [
     {
       "@type": "TechArticle",
-      "@id": `${SITE_URL}/docs/#techarticle`,
+      "@id": id,
       headline,
       description,
-      url: `${SITE_URL}/docs`,
+      url,
       datePublished,
       dateModified,
       author: { "@id": `${SITE_URL}/#organization` },

@@ -18,6 +18,13 @@ export interface TemplateDetailData {
   codeSteps: { step: string; text: string }[];
   faqs: FAQItem[];
   internalLinks: { href: string; label: string }[];
+  extraSections?: {
+    heading: string;
+    body: string;
+    links?: { href: string; label: string }[];
+  }[];
+  whatsInsideLink?: { href: string; label: string };
+  similarExtraLink?: { href: string; label: string };
 }
 
 const COMMON_CODE_STEPS = [
@@ -64,7 +71,24 @@ export const TEMPLATE_DETAILS: Record<string, TemplateDetailData> = {
       { question: "Can I change the button colors?", answer: "Yes. Open the template in the editor, select each button, and change the BackgroundColor3 in the properties panel. Re-export the Luau and the new colors are baked in." },
       { question: "Does it include settings and store panels?", answer: "The menu has buttons for Settings and Store that fire their own RemoteEvents. The panels themselves are not included - wire them to your existing settings and shop UI." },
     ],
-    internalLinks: COMMON_INTERNAL_LINKS("main-menu"),
+    internalLinks: [],
+    whatsInsideLink: { href: "/templates", label: "Roblox GUI templates" },
+    similarExtraLink: { href: "/templates/settings", label: "Roblox settings menu template" },
+    extraSections: [
+      {
+        heading: "Wiring the Play button to your match-start logic",
+        body: "The Play button fires a RemoteEvent to the server instead of teleporting the player from the client. In the bundled server stub, the RemoteEvent lives under Remotes and is named SpawnPlayer, so open that script first to see where spawn positions are chosen. Replace or extend that handler with your own queue, round, or arena logic. Keeping match assignment on the server means exploiters cannot fire a client event and drop themselves into a live round. Settings and Store buttons follow the same pattern and can call your existing panels.",
+        links: [{ href: "/blog/roblox-menu-script-tutorial", label: "roblox menu script tutorial" }],
+      },
+      {
+        heading: "Button colors, fonts and the gradient background",
+        body: "Open the template in the web editor to recolor the Play, Settings, and Store buttons before exporting. Selecting a TextButton lets you edit its BackgroundColor3 and text styling directly, and the UIGradient on the background Frame can be retuned to match your game's palette. The exported client Luau builds these instances in code, so any color or font change you make in the editor is written into the exported properties. After exporting, paste the LocalScript into StarterGui and press Play in Studio to check button contrast.",
+      },
+      {
+        heading: "Main menu layout on phones and tablets",
+        body: "The buttons sit inside a centered Frame arranged by a vertical UIListLayout, which keeps spacing and alignment consistent when button labels change length. Sizes and positions use Scale rather than fixed pixels, so the menu card keeps its proportions on narrow phone screens, tablets, and wide desktop monitors. On touch devices, leave enough vertical padding between rows so players do not hit Store when aiming for Play. Use the mobile preview in the editor to check the stack at phone width, then verify again in Studio's device emulator.",
+      },
+    ],
   },
   "pet-shop": {
     slug: "pet-shop",
@@ -130,12 +154,28 @@ export const TEMPLATE_DETAILS: Record<string, TemplateDetailData> = {
       { question: "Can I bind it to a different Humanoid?", answer: "Yes. The client Luau binds to the local player's Humanoid by default. To track an NPC or enemy, change the Humanoid reference in the HealthChanged connection." },
       { question: "Does it work on mobile?", answer: "Yes. The bar uses Scale-based sizing anchored to the bottom of the screen, so it stays in the correct position on any device." },
     ],
-    internalLinks: COMMON_INTERNAL_LINKS("health-bar"),
+    internalLinks: [],
+    whatsInsideLink: { href: "/templates", label: "Roblox GUI templates" },
+    extraSections: [
+      {
+        heading: "Hooking the bar to Humanoid.HealthChanged",
+        body: "The client Luau waits for the player's character and finds its Humanoid, then connects to Humanoid.HealthChanged. Each event passes the new health value, and the bar divides it by MaxHealth to compute the fill ratio from 0 to 1. A second connection watches the MaxHealth property, so raising or lowering max health updates the ratio without needing a heal event. To track an NPC boss bar instead, point ConnectHumanoid at that NPC's Humanoid and disconnect the previous health connection before switching targets.",
+        links: [{ href: "/blog/roblox-hud-gui-tutorial", label: "Roblox HUD GUI tutorial" }],
+      },
+      {
+        heading: "Damage flash and low-health pulse without extra scripts",
+        body: "The script compares each incoming health value with the last recorded value to tell damage from healing. A drop triggers the damage flash tween and eases the fill toward its new width over 0.2 seconds with Quad easing, while a heal triggers the separate heal flash instead. When health falls below the LOW_HEALTH_THRESHOLD constant of 0.25, a Sine tween pulses the bar repeatedly to warn the player. As soon as health climbs back above that 25 percent line, the loop stops and the normal fill state returns.",
+      },
+      {
+        heading: "Scaling the bar for phone screens",
+        body: "The bar sits near the bottom edge of the screen and uses Scale-based Size and Position values, so it keeps its relative width and offset whether the player is on a narrow phone or a wide monitor. Only the inner fill width is driven dynamically, using UDim2.new(ratio, 0, 1, 0), which stretches or shrinks the colored segment inside the fixed background frame without breaking the border radius. Before exporting, switch to the phone preview in the editor to confirm the bar does not cover your thumb buttons or jump UI.",
+      },
+    ],
   },
   settings: {
     slug: "settings",
     howToUse:
-      "The Settings Menu template gives players control over volume, fullscreen, and music. Paste the client Luau into StarterGui and a settings panel appears with sliders and toggles arranged in a UIListLayout. The master and SFX volume sliders bind to SoundService, so changes apply immediately. The music toggle mutes and unmutes the background music. The fullscreen toggle uses GameSettings. The layout uses Scale-based sizing, so the panel fits any screen. To customize, add your own settings rows (graphics quality, controls, language) by inserting new frames into the UIListLayout. The save pattern uses DataStore so settings persist across sessions - the server Luau stub shows how to save and load. Test in Studio by dragging the sliders and confirming the audio changes.",
+      "The Settings Menu template gives players control over volume and display preferences. Paste the client Luau into StarterGui and a settings panel appears with sliders and toggles arranged in a UIListLayout. The master slider updates SoundService.Volume immediately, while music, SFX, and voice sliders update their SoundGroup when that group exists. The Fullscreen row stores a preference, but the template has no Fullscreen branch in ApplySetting, so connect it to your own display logic before using it. The layout uses Scale-based sizing, so the panel fits any screen. To customize, add your own settings rows by inserting new frames into the UIListLayout. The server Luau stub shows the DataStore save and load pattern. Test in Studio by dragging the sliders and confirming the audio changes.",
     codeSteps: COMMON_CODE_STEPS,
     faqs: [
       { question: "Is the Settings Menu template free?", answer: "Yes. This template is free to open, edit, and export as Luau." },
@@ -144,7 +184,28 @@ export const TEMPLATE_DETAILS: Record<string, TemplateDetailData> = {
       { question: "Do the volume sliders work immediately?", answer: "Yes. The sliders bind to SoundService, so dragging them changes the volume in real time. No server round-trip is needed." },
       { question: "Does it work on mobile?", answer: "Yes. The panel uses Scale-based sizing and the sliders are sized for touch. Test in the editor's mobile preview before exporting." },
     ],
-    internalLinks: COMMON_INTERNAL_LINKS("settings"),
+    internalLinks: [],
+    whatsInsideLink: { href: "/templates", label: "Roblox GUI templates" },
+    extraSections: [
+      {
+        heading: "Volume sliders and display controls that actually bind",
+        body: "The master slider updates SoundService.Volume on the client, so the change applies as the handle moves. Music, SFX, and voice sliders update their corresponding SoundGroup only when that group exists, which keeps missing audio groups from causing errors. The Fullscreen row stores a preference, but ApplySetting has no Fullscreen branch; connect that value to your own display logic before presenting it as a working switch. Graphics quality does apply through SavedQualityLevel. All rows sit inside a single UIListLayout, which keeps labels and controls aligned when you insert another row.",
+      },
+      {
+        heading: "Where this settings panel hooks into your menu script",
+        body: "Keep the settings panel in StarterGui as its own ScreenGui or Frame and toggle its Visible property from a menu button or a hotkey such as M or Escape in a LocalScript. Because slider changes apply locally through SoundService, opening and closing the panel never blocks on the server. Only persistence needs a round trip: fire a RemoteEvent when the player changes a value or closes the panel, and let the server store a plain table of volume and toggle values. Pair this panel with your main menu Play button flow so players can adjust audio before joining a match.",
+        links: [{ href: "/blog/roblox-menu-script-tutorial", label: "Roblox menu script tutorial" }],
+      },
+      {
+        heading: "Saving settings across sessions with DataStore",
+        body: "The server Luau stub includes a DataStore pattern for loading a player's saved options when they join and writing them back when they leave. On first join, fall back to default volume and toggle values so GetAsync returning nil does not produce a nil index. Keep applying audio changes locally for instant feedback, and treat the server copy as the saved snapshot. If you add new rows later, merge loaded tables onto your default table so older saves automatically pick up new settings keys.",
+      },
+      {
+        heading: "Mobile and fullscreen scaling",
+        body: "The panel uses Scale-based sizing so it keeps its proportions on narrow phones, tablets, and desktop monitors, and UIListLayout stacks the rows inside that frame. Slider hit areas need to be large enough for a thumb drag on touch screens, so test dragging with a finger rather than only a mouse cursor. The template stores the Fullscreen preference but does not apply it, so label that row as a custom integration point until you add your own handler.",
+        links: [{ href: "/guides/fix-gui-scaling", label: "fix Roblox GUI scaling" }],
+      },
+    ],
   },
   "loading-screen": {
     slug: "loading-screen",
@@ -158,7 +219,28 @@ export const TEMPLATE_DETAILS: Record<string, TemplateDetailData> = {
       { question: "Does it fade out when done?", answer: "Yes. The loading screen uses TweenService to fade the Frame's Transparency to 1, then hides it. Call the hide function when your game is ready to start." },
       { question: "Does it work on mobile?", answer: "Yes. The loading screen is a full-screen Frame with Scale-based sizing, so it covers any device completely." },
     ],
-    internalLinks: COMMON_INTERNAL_LINKS("loading-screen"),
+    internalLinks: [],
+    whatsInsideLink: { href: "/templates", label: "Roblox GUI templates" },
+    extraSections: [
+      {
+        heading: "Wiring the progress bar to ContentProvider",
+        body: "The progress bar is driven by ContentProvider:PreloadAsync rather than a fake timer. Pass the asset IDs your game needs into the preload list, such as texture, mesh, or sound IDs used in your spawn area. As PreloadAsync reports each asset's load status through its callback, update the Fill frame's Size with UDim2.new(progress, 0, 1, 0) and refresh the percent label in the same step. Keeping both updates inside one helper function prevents the bar width and the percentage text from drifting apart during fast loads.",
+      },
+      {
+        heading: "Loading screen design details that keep players in the game",
+        body: "A loading overlay needs a high DisplayOrder or top ZIndex so lobby HUD elements do not draw on top of it during asset streaming. The full-screen background Frame uses a dark base with a UIGradient for depth, while the bar and tip label stay high contrast. Gameplay tips rotate on a 4-second TIP_ROTATION_INTERVAL with a short TweenService fade, giving returning players something to read on slower connections without flashing text every frame.",
+        links: [{ href: "/blog/how-to-create-roblox-gui", label: "how to create a Roblox GUI" }],
+      },
+      {
+        heading: "Saying what is loading: tips, percentages and status text",
+        body: "Players trust a loading screen more when it states concrete progress. The percent text label formats the current ratio as a whole-number percentage next to the bar, and the tips list lives in a plain Luau table near the top of the client script. Replace those placeholder strings with short hints about your controls or objectives, keeping each tip brief enough to fit on two lines at phone width. If your game loads in stages, update a small status label with stage names such as loading map chunks before starting the fade-out tween.",
+      },
+      {
+        heading: "Covering every screen size on join",
+        body: "The overlay is a full-screen Frame sized with Scale (1, 1) so it stretches across phones, tablets, and desktop monitors without leaving exposed edges around the corners. The bar container and tip label use relative positions inside that frame, keeping them centered as aspect ratios change from tall phone screens to ultrawide displays. Test the join sequence in Studio with the device emulator set to a small phone and again on 16:9 desktop, and check that the fade-out tween leaves the background fully transparent before hiding the frame.",
+        links: [{ href: "/guides/fix-gui-scaling", label: "Roblox GUI scaling guide" }],
+      },
+    ],
   },
   "fps-hud": {
     slug: "fps-hud",
@@ -182,16 +264,37 @@ export const TEMPLATE_DETAILS: Record<string, TemplateDetailData> = {
   "simulator-hud": {
     slug: "simulator-hud",
     howToUse:
-      "The Simulator HUD template shows click counters, rebirth badges, pet counts, and currency for simulator games. Paste the client Luau into StarterGui and the HUD appears, with the click counter top-left, rebirth badge top-right, and pet strip along the bottom. The click counter updates optimistically on each tap - the local count increments immediately, and a RemoteEvent syncs to the server. The rebirth badge shows the current tier and pulses when the player can afford the next rebirth. The pet strip uses a horizontal ScrollingFrame with UIGridLayout. The layout uses Scale-based sizing, so it works on phone and desktop. To customize, change the counter colors and pet slot count. Wire the click and rebirth events to your own server logic. Test in Studio by clicking rapidly and confirming the counter updates without lag.",
+      "The Simulator HUD template shows click counters, rebirth badges, a pet counter, and currency for simulator games. Paste the client Luau into StarterGui and the HUD appears, with the click counter, rebirth badge, and a compact pet counter stacked in the top-right stats column. Each tap fires a RemoteEvent and immediately plays button feedback and floating text; the counter text itself updates when the server sends UpdateClicks, so the displayed total stays authoritative. The rebirth badge shows the current tier and pulses when the player can afford the next rebirth. The layout uses Scale-based sizing, so it works on phone and desktop. To customize, change the counter colors or replace the pet count with your own icon layout. Wire the click and rebirth events to your own server logic and test rapid tapping in Studio.",
     codeSteps: COMMON_CODE_STEPS,
     faqs: [
       { question: "Is the Simulator HUD template free?", answer: "Yes. This template is free to open, edit, and export as Luau." },
-      { question: "Does the click counter update instantly?", answer: "Yes. The counter updates optimistically on each tap, so there is no network lag. A RemoteEvent syncs to the server, which reconciles if needed." },
+      { question: "Does the click counter update instantly?", answer: "Button feedback and floating text respond immediately. The counter text updates when the server sends UpdateClicks, keeping the displayed total authoritative." },
       { question: "Does it show a rebirth badge?", answer: "Yes. The rebirth badge shows the current tier and pulses when the player can afford the next rebirth. Wire it to your rebirth cost and currency logic." },
-      { question: "Can I show equipped pets?", answer: "Yes. The pet strip is a horizontal ScrollingFrame with UIGridLayout. Add pet icons to the strip and they arrange automatically." },
+      { question: "Can I show equipped pets?", answer: "The template includes a pet counter driven by UpdatePets rather than an icon grid. You can replace that label with your own equipped-pet layout if needed." },
       { question: "Does it work on mobile?", answer: "Yes. The HUD uses Scale-based sizing and the click button is sized for touch. Test in the editor's mobile preview before exporting." },
     ],
-    internalLinks: COMMON_INTERNAL_LINKS("simulator-hud"),
+    internalLinks: [],
+    whatsInsideLink: { href: "/templates", label: "Roblox GUI templates" },
+    extraSections: [
+      {
+        heading: "What a simulator HUD needs on screen at once",
+        body: "Simulator players watch four pieces of state constantly: clicks, currency, rebirth progress, and equipped pets. This HUD stacks the click counter, rebirth badge, and a compact pet counter in the top-right stats column so the center of the screen stays clear for gameplay. Keeping those zones fixed builds muscle memory, which matters when a player is tapping hundreds of times per minute and only glancing at numbers. Leave breathing room around the edges for phone notches and keep font contrast high against bright maps.",
+      },
+      {
+        heading: "Why click feedback must feel instant before the server answers",
+        body: "A network round trip should not make a tap feel unresponsive. The template fires a RemoteEvent and immediately plays the button animation and floating reward text, giving the player clear feedback while the request is in flight. The counter text changes only when the server sends UpdateClicks, so the authoritative total cannot drift merely because a player taps quickly. If you want optimistic numbers in your own game, reconcile them with the next server update rather than treating the local count as final.",
+        links: [{ href: "/use-cases/simulator-hud", label: "simulator HUD design guide" }],
+      },
+      {
+        heading: "Rebirth badge and pet counter layout",
+        body: "The rebirth badge shows the player's current tier and plays a pulse when your rebirth logic marks the next tier as affordable. Wire that pulse trigger to your real currency cost check on the server or a replicated attribute rather than a local guess. The pet counter is a compact Frame with a PetsValue label updated by UpdatePets, not a scrolling icon grid. Keep it readable on phones, or replace it with your own horizontal icon list if your game needs equipped-pet portraits.",
+        links: [{ href: "/blog/roblox-shop-gui-tutorial", label: "Roblox shop GUI tutorial" }],
+      },
+      {
+        heading: "Customizing the template in the browser editor",
+        body: "Open the template in the editor to change counter colors, resize the click target, or adjust the pet slot layout visually before touching code. Once the layout matches your game, export the Luau and paste the client LocalScript into StarterGui. On the server side, connect the click and rebirth RemoteEvents to your own currency and multiplier modules, and verify the DataStore save path if you persist clicks. Run a mobile preview check for rapid tapping to make sure labels do not shift position as digit counts grow from three to six figures.",
+      },
+    ],
   },
   "dialogue-system": {
     slug: "dialogue-system",
@@ -233,6 +336,27 @@ export const TEMPLATE_DETAILS: Record<string, TemplateDetailData> = {
       { question: "Can I change the rewards?", answer: "Yes. The reward table is at the top of the server Luau. Replace the placeholder values with your own currency amounts or item IDs." },
       { question: "Does it work on mobile?", answer: "Yes. The rewards panel uses Scale-based sizing, so it fits any screen. The claim button is sized for touch." },
     ],
-    internalLinks: COMMON_INTERNAL_LINKS("daily-rewards"),
+    internalLinks: [],
+    whatsInsideLink: { href: "/templates", label: "Roblox GUI templates" },
+    extraSections: [
+      {
+        heading: "A claim button that resets every 24 hours",
+        body: "The server script stores a RESET_INTERVAL of 24 * 60 * 60 seconds and compares each claim request against the player's last recorded claim timestamp. Granting or rejecting the claim on the server prevents a player from re-firing the client button to claim twice in one window. When a claim succeeds, the server returns the updated state to the client, which plays the reveal tween and disables the claim button until the next window opens. On join, send the saved state to the client so a relog does not show a fresh claim button to someone who already claimed.",
+      },
+      {
+        heading: "Streak multipliers and where they live in the script",
+        body: "Rewards are indexed by streak day through REWARD_TABLE at the top of the server Luau, with entry [7] set to 500 as the day-7 bonus. When a player claims, the script checks whether the gap since the last claim is within the allowed window: a consecutive claim increments state.streak, while a missed day resets the streak to 1. The payout index cycles with ((state.streak - 1) % 7) + 1, so day 8 loops back to the day-1 reward after the day-7 bonus rather than indexing past the end of the table.",
+        links: [{ href: "/blog/roblox-menu-script-tutorial", label: "roblox menu script tutorial" }],
+      },
+      {
+        heading: "Saving claimed state with DataStore",
+        body: "The server stores each player's streak count, last claim time, and claimed state in a DataStore, loading the record when the player joins and pushing it to the client HUD. Wrap the DataStore read in pcall or handle a nil result so a new player starts from a clean zero-streak default instead of an error. Because the streak check runs on the server against saved timestamps, changing the local device clock cannot force a fresh daily claim.",
+      },
+      {
+        heading: "Daily rewards pacing for simulators and tycoons",
+        body: "Swap the placeholder values in REWARD_TABLE for the currency or item grants your economy already uses. In a simulator, make early days cover a few minutes of clicking and save a larger jump for the day-7 slot so reaching 500 feels earned. In a tycoon, tie the numbers to your upgrade cost curve rather than flat inflation. Keep the 7-slot cycle intact unless you also adjust the modulo math, and check the panel in the mobile preview so longer item names fit inside each reward card.",
+        links: [{ href: "/blog/roblox-shop-gui-tutorial", label: "roblox shop GUI tutorial" }],
+      },
+    ],
   },
 };

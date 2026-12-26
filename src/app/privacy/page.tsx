@@ -64,8 +64,12 @@ export default function PrivacyPage() {
             transaction IDs; we never see or store your card number.
           </li>
           <li>
-            <strong className="text-text">Usage analytics</strong> — anonymous
-            page-view and interaction statistics via Google Analytics 4.
+            <strong className="text-text">Usage analytics</strong> — aggregate
+            page-view and interaction statistics via Google Analytics 4 and PVUV
+            (pvuv.ai). PVUV loads from www.pvuv.ai and sends analytics events to
+            in.pvuv.ai; it runs without cookies for visitors in European time
+            zones and uses visitor/session identifiers for visitors in other
+            time zones.
           </li>
           <li>
             <strong className="text-text">AI prompts</strong> — text prompts you
@@ -79,7 +83,11 @@ export default function PrivacyPage() {
         <p>
           We use essential cookies to keep you signed in (Supabase session
           cookies) and analytics cookies from Google Analytics 4 to understand
-          aggregate usage. We do not use advertising or cross-site tracking
+          aggregate usage. PVUV automatically operates in cookieless mode for
+          browsers in European time zones (no PVUV cookies are set); for
+          visitors in other time zones, PVUV sets first-party visitor and
+          session cookies (such as pv_id) to recognize repeat visits and
+          attribute page views. We do not use advertising or cross-site tracking
           cookies.
         </p>
       </Section>
@@ -92,6 +100,11 @@ export default function PrivacyPage() {
           <li>Creem — payment processing and subscription billing</li>
           <li>Vercel — website hosting and delivery</li>
           <li>Google Analytics 4 — anonymized usage analytics</li>
+          <li>
+            PVUV (pvuv.ai) — usage analytics; serves the script from www.pvuv.ai
+            and receives event data at in.pvuv.ai (cookieless in European time
+            zones, visitor/session cookies in other regions)
+          </li>
         </ul>
         <p>
           Each processor handles data under its own privacy policy; we share

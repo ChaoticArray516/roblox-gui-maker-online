@@ -5,15 +5,18 @@ import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SITE_NAME } from "@/lib/site-config";
-import { HomeJsonLd } from "@/components/seo";
+import { HomeJsonLd, buildPageOpenGraph } from "@/components/seo";
 import { TEMPLATES } from "@/lib/templates";
+import { OG_PAGES } from "@/lib/og-pages";
 import { HomepageToolIslandLazy } from "@/components/home/HomepageToolIslandLazy";
 
+const HOME_OG = OG_PAGES["/"];
+
 export const metadata: Metadata = {
-  title: "Roblox GUI Maker — Free No-Code GUI & UI Builder Online",
-  description:
-    "Free Roblox GUI maker — design game UI with drag & drop, generate Luau with AI, and export in one click. No login required, 50 free credits.",
+  title: HOME_OG.title,
+  description: HOME_OG.description,
   alternates: { canonical: "/" },
+  ...buildPageOpenGraph({ url: "/", ...HOME_OG }),
 };
 
 // SOP-3T-05: 精选结果展示（12-16 卡，精选非全量）——模板卡 → /editor?template=，
@@ -110,60 +113,56 @@ const USE_CASES = [
     name: "Roleplay Menu",
     description: "Character panels, dialogue boxes, and shop UIs.",
   },
+  {
+    slug: "tycoon-ui",
+    name: "Tycoon UI",
+    description: "Cash counters, upgrade buttons, and purchase panels.",
+  },
 ];
 
 const COMPARISON = [
   { feature: "Visual drag-and-drop canvas", us: "Yes", others: "Partial" },
   { feature: "Editable Luau export (not a black box)", us: "Yes", others: "Rarely" },
-  { feature: "Templates with real game logic", us: "Yes", others: "Static visuals" },
+  { feature: "Templates with real game logic", us: "Yes (13 free)", others: "Static visuals" },
   { feature: "Free tier with AI credits", us: "50 / month", others: "Limited" },
   { feature: "Controllable AI (edit output on canvas)", us: "Yes", others: "Black box" },
   { feature: "Roblox Studio plugin sync", us: "Planned", others: "Manual copy" },
   { feature: "Mobile + desktop device preview", us: "Yes", others: "Desktop only" },
 ];
 
-// SOP-A: FAQ — 嵌入首页的 Q&A。SOP-3T-03 词频治理：品牌词仅保留 2 处（q1/q2），
-// 其余改代称，防止 FAQ 区冲淡主词密度预算。
+// SOP-A: FAQ — 嵌入首页的 Q&A，与 HomeJsonLd 的 FAQPage 共用同一数据源。
 const HOMEPAGE_FAQ = [
   {
     q: "Do I need to know Lua to use Roblox GUI Maker?",
     a: "No. The drag-and-drop editor builds your GUI visually, and the AI generator writes editable Luau for you. Even if you have never opened a Studio script, you can ship a working UI on day one.",
   },
   {
-    q: "Is Roblox GUI Maker free?",
-    a: "Yes — the Free plan includes the full visual editor, Luau export, all 13 free templates, and 50 AI generation credits every month. The Pro plan adds unlimited AI generations and priority email support.",
+    q: "What is included in the Free plan vs. Pro?",
+    a: "The Free plan includes the drag-and-drop editor, 50 AI generation credits per month, clean Luau export, all 13 free templates, and commercial usage rights. The Pro plan includes everything in Free, plus unlimited AI generations and priority email support. Compare plans on the pricing page.",
+  },
+  {
+    q: "Are all 13 Roblox GUI templates really free?",
+    a: "Yes. All 13 templates in the library — including RPG Inventory, Shop UI, FPS HUD, Pet Shop, Global Leaderboard, and Dialogue System — are free to open in the editor, customize, and export as Luau.",
+  },
+  {
+    q: "Can I try the editor without signing in?",
+    a: "Yes. You can open the browser editor, remix any free template, edit elements on the canvas, and test AI generation with no login required. Creating a free account saves your projects and unlocks 50 monthly AI credits.",
   },
   {
     q: "How does the Luau export work?",
-    a: "When you click Export, we generate a self-contained LocalScript that programmatically builds your entire UI hierarchy. Paste it into StarterGui in Roblox Studio, hit Play, and your GUI appears exactly as designed.",
+    a: "When you click Export, the editor outputs a self-contained LocalScript that builds your UI hierarchy programmatically. Paste it into StarterGui in Roblox Studio, hit Play, and your GUI appears as designed.",
   },
   {
-    q: "Can I import a Figma design into Roblox?",
-    a: "A Figma-to-Roblox converter is planned. Visit the Figma to Roblox page to join the waitlist — once live, it will convert frames into a Roblox-ready UI tree with auto-uploaded image assets and Studio plugin import.",
+    q: "Will my GUI scale properly on mobile and desktop?",
+    a: "Yes. All 13 free templates and generated layouts default to Scale-based UDim2 sizing with anchor points and UIAspectRatioConstraint where needed. Use the editor's mobile preview to verify touch targets before exporting.",
   },
   {
-    q: "Do the templates include real game logic?",
-    a: "Yes — every template ships with production-ready Luau. Shops include MarketplaceService prompts, inventories include drag-and-drop and DataStore stubs, leaderboards include OrderedDataStore integration. Not just static visuals.",
+    q: "Are the Figma converter and Roblox Studio plugin available now?",
+    a: "Both the Figma-to-Roblox converter and the Roblox Studio sync plugin are planned (coming soon). Until they launch, you can design in the browser editor, export clean Luau for StarterGui, or share project JSON files.",
   },
   {
-    q: "Will my GUI work on mobile?",
-    a: "All templates and generated layouts default to Scale-based sizing with auto-fit anchors and UIAspectRatioConstraint where needed. Use the editor's mobile preview to verify touch targets before exporting.",
-  },
-  {
-    q: "Can I edit the AI output?",
-    a: "Always. The AI is controllable, not a black box — every element it generates lives in the canvas and properties panel where you can tweak Size, Position, Color, and Z-Index by hand.",
-  },
-  {
-    q: "Does it work with the Roblox Studio plugin?",
-    a: "A companion plugin is planned. Join the waitlist on the plugin page to be notified when it lands on the Roblox Creator Marketplace. Until then, you can export clean Luau from the editor and paste it straight into StarterGui.",
-  },
-  {
-    q: "What export formats are supported?",
-    a: "The editor exports Client Luau, Server Luau, ModuleScript, a Client+Server bundle, project JSON, and a ZIP bundle — copy the Luau straight into StarterGui or hand the ZIP to a teammate.",
-  },
-  {
-    q: "Can I use the generated GUIs in commercial Roblox games?",
-    a: "Yes. GUIs you generate or build with the editor are yours to use in any Roblox game, including ones that earn Robux through gamepasses, developer products, or Premium payouts. The Free and Pro plans both grant full commercial usage rights — the Pro plan only adds unlimited AI generations and priority email support.",
+    q: "Can I use the generated GUIs and templates in commercial Roblox games?",
+    a: "Yes. GUIs you create or export from the 13 free templates are yours to use in commercial Roblox games, including games that earn Robux. Free and Pro plans grant the exact same commercial usage rights.",
   },
 ];
 
@@ -171,24 +170,47 @@ export default function HomePage() {
   return (
     <>
       <head>
-        <HomeJsonLd />
+        <HomeJsonLd faqs={HOMEPAGE_FAQ} />
       </head>
-      <main className="flex flex-1 flex-col">
-        {/* §A 第一屏：左 = SSR 真文字（眉题/H1/副标/trust 行），右 = CSR 工具岛 */}
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:py-24">
+      <main className="bg-ambient-mesh relative flex flex-1 flex-col overflow-x-clip">
+        <div
+          aria-hidden
+          className="bg-subtle-grid pointer-events-none absolute inset-x-0 top-0 h-[540px] [mask-image:linear-gradient(to_bottom,black_30%,transparent_100%)]"
+        />
+        {/* §A 第一屏：左 = SSR 真文字（眉题/H1/副标/CTA/trust 行），右 = CSR 工具岛 */}
+        <section className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:py-24">
           <div>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-cyan-accent">
+            <p className="badge-free-cyan inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em]">
+              <span className="size-1.5 rounded-full bg-cyan-accent" />
               Free Roblox GUI Maker
             </p>
             <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-text sm:text-5xl">
-              Roblox GUI Maker: Build Game UI Visually, Export Clean Luau
+              Roblox GUI Maker — Build Game UI Visually &amp; Export Clean Luau
             </h1>
             <p className="mt-4 max-w-xl text-lg text-text-muted">
-              Design your game interface on a drag-and-drop canvas, generate
-              Luau from a plain-English prompt, and paste the code straight
-              into Roblox Studio.
+              Use this free Roblox UI maker to compose game interfaces on a
+              drag-and-drop canvas, generate editable Luau from plain English,
+              or remix any of our 13 free templates and paste straight into
+              Roblox Studio.
             </p>
-            <p className="mt-6 text-sm font-medium text-text-muted">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href="/editor"
+                className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary rounded-xl")}
+              >
+                Start Building Free
+              </Link>
+              <Link
+                href="/templates"
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "outline" }),
+                  "glass-card rounded-xl hover:border-brand-400/50",
+                )}
+              >
+                Browse 13 Free Templates
+              </Link>
+            </div>
+            <p className="mt-4 text-sm font-medium text-text-muted">
               Free · No login required · 50 free credits
             </p>
           </div>
@@ -228,7 +250,7 @@ export default function HomePage() {
                 working GUI take shape in under a minute.
               </p>
             </div>
-            <figure className="overflow-hidden rounded-2xl border border-glass-border bg-surface-raised">
+            <figure className="glass-card overflow-hidden rounded-2xl">
               <Image
                 src="/showcase/prompt-to-gui.png"
                 alt="Prompt to GUI showcase — a dark editor panel with a glowing prompt beside a generated cyberpunk weapon shop interface"
@@ -254,23 +276,33 @@ export default function HomePage() {
           <div className="mt-6 max-w-3xl space-y-4 text-text-muted">
             <p>
               Everything in the editor follows one predictable pipeline, so you
-              always know what comes next.
+              always know what comes next, whether you start from words or a
+              ready-made layout.
             </p>
             <p>
               <strong className="text-text">First, describe what you need.</strong>{" "}
               A prompt like &quot;Pet shop GUI with a 3x3 egg grid and a green
               Buy button&quot; is enough — the generator understands
               Roblox-specific terms such as ScreenGui, Frame, UIGridLayout, and
-              UDim2, and returns a working layout in seconds. Prefer to start
-              hands-on? Skip the prompt and open any template directly on the
-              canvas.
+              UDim2, and returns a working layout in seconds. For more ideas,
+              browse our{" "}
+              <Link href="/script-generator" className="text-cyan-accent hover:underline">
+                Roblox GUI script generator
+              </Link>
+              . Prefer to start hands-on? Skip the prompt and open any of the
+              13 free templates directly on the canvas.
             </p>
             <p>
               <strong className="text-text">Second, refine the layout visually.</strong>{" "}
               Drag elements into place, snap to the grid, adjust Scale and
               Offset, set anchor points, and pick exact colors in the
               properties panel. Device frames let you preview the same GUI on
-              desktop, tablet, and phone before you commit.
+              desktop, tablet, and phone before you commit. If panels drift on
+              smaller screens, our{" "}
+              <Link href="/guides/fix-gui-scaling" className="text-cyan-accent hover:underline">
+                GUI scaling guide
+              </Link>{" "}
+              shows how to fix sizing without guesswork.
             </p>
             <p>
               <strong className="text-text">Third, export.</strong> One click
@@ -279,7 +311,7 @@ export default function HomePage() {
               interface appears exactly as you designed it.
             </p>
           </div>
-          <figure className="mt-8 overflow-hidden rounded-2xl border border-glass-border bg-surface-raised">
+          <figure className="glass-card mt-8 overflow-hidden rounded-2xl">
             <Image
               src="/showcase/how-it-works.png"
               alt="Three-step workflow diagram — text prompt on the left, RPG inventory preview in the middle, clean Luau code on the right"
@@ -295,30 +327,31 @@ export default function HomePage() {
         {/* §B-3（~180 词，整合 Free & No-Code） */}
         <section className="mx-auto w-full max-w-5xl px-6 py-16">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
-            Free Roblox GUI Generator with 50 AI Credits
+            Free Roblox GUI Maker with 50 Monthly AI Credits
           </h2>
           <div className="mt-6 max-w-3xl space-y-4 text-text-muted">
             <p>
-              The AI panel is a Roblox GUI generator trained around real game
-              UI patterns. Tell it &quot;dark fantasy inventory with rarity
-              colors&quot; or &quot;simulator HUD with a rebirth button&quot;
-              and it assembles the frames, buttons, and layouts for you —
-              including starter Luau logic you can read and modify. Because the
-              output lands on the same canvas as hand-built work, you can mix
-              AI generation with manual editing freely.
+              The built-in AI panel works as a practical Roblox GUI maker for real game
+              interfaces. Describe a &quot;dark fantasy inventory with rarity colors&quot;
+              or a &quot;simulator HUD with a rebirth button&quot; and it generates
+              editable frames, buttons, and starter Luau on the same canvas where you
+              edit by hand.
             </p>
             <p>
-              The free plan includes 50 AI generation credits every month, the
-              full drag-and-drop editor, and the public template library. No
-              credit card is required, and you do not even need an account to
-              try it: open the editor and the generator runs in demo mode so
-              you can judge the output quality before signing up.
+              The Free plan includes the full drag-and-drop editor, 50 AI generation
+              credits per month, clean Luau export, all 13 free templates, and the same
+              commercial usage rights as Pro. No login is required to try the canvas in
+              the browser, and signing up unlocks your 50 monthly credits and saved
+              projects.
             </p>
             <p>
-              When you outgrow the free credits, the Pro plan at $9.99 per
-              month removes the limit entirely. And this Roblox GUI generator
-              never locks your exports behind the paywall — code you generate
-              on the free plan is yours to keep.
+              If your team needs higher volume, Pro includes everything in Free plus
+              unlimited AI generations and priority email support. Compare both tiers on
+              the{" "}
+              <Link href="/pricing" className="text-cyan-accent hover:underline">
+                pricing page
+              </Link>
+              {" "}— exported code on the Free plan is never locked behind a paywall.
             </p>
           </div>
         </section>
@@ -337,27 +370,32 @@ export default function HomePage() {
               <p>
                 <strong className="text-text">Simulator developers</strong> can
                 spin up click counters, rebirth badges, pet hatch panels, and
-                currency HUDs in minutes — the simulator HUD template ships
-                with tweened pop numbers and thumb-zone layouts, so a clicker
-                feels responsive on phones where most players are.{" "}
+                currency HUDs in minutes.{" "}
                 <strong className="text-text">FPS and tactical game makers</strong>{" "}
-                get ammo counters, health and armor bars, a center crosshair,
-                and kill feeds built for low clutter, scaling cleanly from 16:9
-                to ultrawide without covering targets.
+                get ammo counters, health bars, and crosshairs built for low clutter.
+                For storefronts, open our{" "}
+                <Link href="/templates/shop-ui" className="text-cyan-accent hover:underline">
+                  free Roblox shop UI template
+                </Link>{" "}
+                with gamepass and dev product buttons ready to customize.
               </p>
               <p>
                 <strong className="text-text">Roleplay and RPG creators</strong>{" "}
-                can generate character sheets, dialogue boxes with typewriter
-                text, branching quest choices, and inventory grids with item
-                rarity colors.{" "}
+                get dialogue boxes, quest choices, and inventory grids — start
+                from our{" "}
+                <Link href="/templates/rpg-inventory" className="text-cyan-accent hover:underline">
+                  free Roblox inventory GUI template
+                </Link>{" "}
+                with rarity colors included.{" "}
+                <strong className="text-text">Tycoon builders</strong> can lay out
+                cash counters, upgrade buttons, and purchase panels, while{" "}
                 <strong className="text-text">Obby and casual builders</strong>{" "}
-                start from pre-wired start screens, checkpoint timers, and
-                stage counters with big tappable buttons. Whatever you ship,
-                this Roblox UI maker gives you a genre-specific starting point
-                instead of a blank frame.
+                start from checkpoint timers and big tappable buttons. Whatever
+                you ship, this Roblox UI maker gives you a genre-specific starting
+                point instead of a blank frame.
               </p>
             </div>
-            <figure className="overflow-hidden rounded-2xl border border-glass-border bg-surface-raised">
+            <figure className="glass-card overflow-hidden rounded-2xl">
               <Image
                 src="/showcase/multi-device-preview.png"
                 alt="Space Exploration main menu rendered identically on a desktop monitor and a smartphone with dark translucent panels"
@@ -395,10 +433,12 @@ export default function HomePage() {
               the interface to a teammate or a client.
             </p>
             <p>
-              Exporting is available on the free plan with no watermark and no
-              feature gating. Your designs, your code, your game — the tool
-              earns its keep by saving you hours, not by holding your work
-              hostage.
+              Exporting is available on this free Roblox GUI maker with no watermark
+              and no feature gating. Your designs, your code, your game — you keep
+              every script you export and can share it with teammates or clients.
+            </p>
+            <p>
+              Direct Roblox Studio plugin sync and Figma-to-Roblox import are planned (coming soon); today you can export clean Luau straight into StarterGui or share a project JSON.
             </p>
           </div>
         </section>
@@ -407,29 +447,32 @@ export default function HomePage() {
         <section className="mx-auto w-full max-w-6xl px-6 py-16">
           <div className="flex items-end justify-between gap-4">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
-              Roblox GUI Examples Ready to Remix
+              13 Free Roblox GUI Templates &amp; Examples Ready to Remix
             </h2>
             <Link
               href="/templates"
               className="text-sm font-medium text-cyan-accent hover:underline"
             >
-              Browse all templates →
+              Browse all 13 free templates →
             </Link>
           </div>
           <p className="mt-2 max-w-2xl text-text-muted">
-            Templates below open straight in the editor. Examples marked
-            “Gallery only” live in our template gallery — full editor support
-            coming as we expand.
+            All 13 templates in our library are free to inspect, customize in
+            the browser editor, and export as clean Luau. Gallery-only examples
+            link to the full template hub.
           </p>
           <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {FEATURED_TEMPLATES.map((item) => {
               const t = TEMPLATES[item.slug];
               return (
-                <li key={item.slug}>
-                  <Link
-                    href={`/editor?template=${item.slug}`}
-                    className="group block overflow-hidden rounded-xl border border-glass-border bg-surface transition-colors hover:border-cyan-accent/40"
-                  >
+                <li
+                  key={item.slug}
+                  className="glass-card group relative flex flex-col overflow-hidden rounded-xl transition-all hover:-translate-y-0.5 hover:border-cyan-accent/40"
+                >
+                  <span className="absolute left-2 top-2 z-10 rounded-full bg-surface-raised/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-cyan-accent">
+                    Free
+                  </span>
+                  <Link href={`/templates/${item.slug}`} className="block">
                     <Image
                       src={t.previewImage}
                       alt={item.alt}
@@ -438,13 +481,32 @@ export default function HomePage() {
                       className="aspect-video w-full object-cover transition group-hover:scale-[1.02]"
                       loading="lazy"
                     />
-                    <div className="p-3">
-                      <p className="font-medium text-text">{t.name}</p>
-                      <p className="mt-1 text-xs text-text-muted">
-                        {item.caption}
-                      </p>
-                    </div>
                   </Link>
+                  <div className="flex flex-1 flex-col p-3">
+                    <Link
+                      href={`/templates/${item.slug}`}
+                      className="font-medium text-text hover:text-cyan-accent"
+                    >
+                      {t.name}
+                    </Link>
+                    <p className="mt-1 flex-1 text-xs text-text-muted">
+                      {item.caption}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-2 text-xs font-medium">
+                      <Link
+                        href={`/templates/${item.slug}`}
+                        className="text-text-muted hover:text-text hover:underline"
+                      >
+                        View template
+                      </Link>
+                      <Link
+                        href={`/editor?template=${item.slug}`}
+                        className="text-cyan-accent hover:underline"
+                      >
+                        Open in editor →
+                      </Link>
+                    </div>
+                  </div>
                 </li>
               );
             })}
@@ -452,7 +514,7 @@ export default function HomePage() {
               <li key={item.image}>
                 <Link
                   href="/templates"
-                  className="group relative block overflow-hidden rounded-xl border border-glass-border bg-surface transition-colors hover:border-cyan-accent/40"
+                  className="glass-card group relative block overflow-hidden rounded-xl transition-all hover:-translate-y-0.5 hover:border-cyan-accent/40"
                 >
                   <span className="absolute left-2 top-2 z-10 rounded-full bg-surface-raised/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-text-muted">
                     Gallery only
@@ -482,12 +544,12 @@ export default function HomePage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
             Built for every Roblox genre
           </h2>
-          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+          <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {USE_CASES.map((uc) => (
               <li key={uc.slug}>
                 <Link
                   href={`/use-cases/${uc.slug}`}
-                  className="block rounded-2xl border border-glass-border bg-surface p-6 transition-colors hover:border-cyan-accent/40"
+                  className="glass-card block rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-cyan-accent/40"
                 >
                   <h3 className="font-display text-lg font-semibold text-text">{uc.name}</h3>
                   <p className="mt-2 text-sm text-text-muted">{uc.description}</p>
@@ -503,7 +565,7 @@ export default function HomePage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
             How we compare
           </h2>
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-glass-border">
+          <div className="glass-card mt-8 overflow-x-auto rounded-2xl">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-raised text-text">
                 <tr>
@@ -546,7 +608,7 @@ export default function HomePage() {
             {HOMEPAGE_FAQ.map((item) => (
               <details
                 key={item.q}
-                className="rounded-xl border border-glass-border bg-surface p-5"
+                className="glass-card rounded-xl p-5"
               >
                 <summary className="cursor-pointer font-medium text-text">
                   {item.q}
@@ -565,23 +627,38 @@ export default function HomePage() {
         </section>
 
         {/* §H Final CTA（升级文案） */}
-        <section className="mx-auto w-full max-w-5xl px-6 py-24 text-center">
+        <section className="glass-card-glow mx-auto my-12 w-[calc(100%-3rem)] max-w-5xl rounded-2xl px-6 py-16 text-center">
           <h2 className="font-display text-3xl font-semibold tracking-tight text-text">
-            Start building your Roblox GUI in minutes
+            Start building your Roblox GUI for free
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-text-muted">
-            No credit card. 50 AI generation credits every month on the Free
-            plan.
+            Free drag-and-drop editor, 13 free templates, clean Luau export,
+            and 50 monthly AI credits.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/editor" className={cn(buttonVariants({ size: "lg" }))}>
-              Open the Editor — It&apos;s Free
+            <Link
+              href="/editor"
+              className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary rounded-xl")}
+            >
+              Start Building Free
             </Link>
             <Link
               href="/pricing"
-              className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+              className={cn(
+                buttonVariants({ size: "lg", variant: "outline" }),
+                "glass-card rounded-xl",
+              )}
             >
-              See pricing
+              View Pricing
+            </Link>
+            <Link
+              href="/templates"
+              className={cn(
+                buttonVariants({ size: "lg", variant: "outline" }),
+                "glass-card rounded-xl",
+              )}
+            >
+              Browse All 13 Free Templates
             </Link>
           </div>
         </section>

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site-config";
-import { Breadcrumb, BlogPostJsonLd, buildPageOpenGraph } from "@/components/seo";
-import { CodeBlock, FAQAccordion } from "@/components/content";
+import { Breadcrumb, BlogPostJsonLd, JsonLd, buildPageOpenGraph } from "@/components/seo";
+import { CodeBlock, FAQAccordion, InternalLink } from "@/components/content";
 import { POSTS, POST_SLUGS, type PostSlug, type BlogSection } from "./data";
 
 export function generateStaticParams() {
@@ -67,10 +67,30 @@ function SectionRenderer({ section }: { section: BlogSection }) {
         </ListTag>
       );
     }
+    case "links":
+      return (
+        <ul className="list-inside list-disc space-y-2 text-text-muted">
+          {section.links.map((link) => (
+            <li key={link.href}>
+              <InternalLink
+                href={link.href}
+                anchorText={link.anchorText}
+                title={link.title}
+              />
+            </li>
+          ))}
+        </ul>
+      );
     default:
       return null;
   }
 }
+
+const FAQ_JSONLD_SLUGS: readonly string[] = [
+  "how-to-create-roblox-gui",
+  "roblox-menu-script-tutorial",
+  "roblox-gui-scaling-problems",
+];
 
 export default async function BlogPostPage({
   params,
@@ -82,6 +102,11 @@ export default async function BlogPostPage({
   if (!post) return null;
 
   const canonical = `${SITE_URL}/blog/${post.slug}`;
+  const faqItems = FAQ_JSONLD_SLUGS.includes(post.slug)
+    ? (post.sections ?? []).flatMap((section) =>
+        section.type === "faq" ? section.items : []
+      )
+    : [];
 
   return (
     <>
@@ -96,6 +121,7 @@ export default async function BlogPostPage({
           authorName={post.authorName}
           imageUrl={post.imageUrl}
           keywords={post.keywords}
+          includeBreadcrumb={!FAQ_JSONLD_SLUGS.includes(post.slug)}
         />
       </head>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-24">
@@ -106,6 +132,19 @@ export default async function BlogPostPage({
           { name: post.title, url: canonical },
         ]}
       />
+      {faqItems.length > 0 && (
+        <JsonLd
+          data={[{
+            "@type": "FAQPage",
+            mainEntity: faqItems.map((item) => ({
+              "@type": "Question",
+              name: item.question,
+              acceptedAnswer: { "@type": "Answer", text: item.answer },
+            })),
+          }]}
+          id="blog-faq-jsonld"
+        />
+      )}
 
       <article className="flex flex-col gap-6">
         <header className="space-y-3">

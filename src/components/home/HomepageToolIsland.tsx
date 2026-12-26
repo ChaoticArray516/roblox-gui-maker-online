@@ -34,8 +34,8 @@ export function HomepageToolIsland() {
   }
 
   return (
-    <div className="rounded-2xl border border-glass-border bg-surface p-6">
-      <p className="text-sm font-medium text-text-muted">1. Pick a template</p>
+    <div className="glass-card-glow rounded-2xl p-6">
+      <p className="text-sm font-medium text-text">1. Pick a free template</p>
       <div
         role="radiogroup"
         aria-label="Choose a GUI template"
@@ -43,27 +43,34 @@ export function HomepageToolIsland() {
       >
         {FEATURED_SLUGS.map((s) => {
           const t = TEMPLATES[s];
+          const active = slug === s;
           return (
             <button
               key={s}
               type="button"
               role="radio"
-              aria-checked={slug === s}
+              aria-checked={active}
               onClick={() => setSlug(s)}
               className={cn(
-                "rounded-lg border p-2 text-xs text-text transition-colors hover:border-cyan-accent/40",
-                slug === s
-                  ? "border-brand-500 bg-brand-500/10"
-                  : "border-glass-border",
+                "flex items-center gap-2 rounded-xl border p-2 text-left text-xs font-medium transition-all",
+                active
+                  ? "border-cyan-accent/70 bg-cyan-accent-soft text-text shadow-[0_0_16px_-4px_rgba(34,211,238,0.45)]"
+                  : "border-glass-border bg-bg/50 text-text-muted hover:border-white/20 hover:text-text",
               )}
             >
-              {t.name}
+              <span
+                className={cn(
+                  "size-2 shrink-0 rounded-full border",
+                  active ? "border-cyan-accent bg-cyan-accent" : "border-text-muted/50",
+                )}
+              />
+              <span className="truncate">{t.name}</span>
             </button>
           );
         })}
       </div>
 
-      <p className="mt-4 text-sm font-medium text-text-muted">
+      <p className="mt-4 text-sm font-medium text-text">
         2. Describe your UI (optional)
       </p>
       <textarea
@@ -71,13 +78,13 @@ export function HomepageToolIsland() {
         onChange={(e) => setPrompt(e.target.value)}
         rows={3}
         placeholder="e.g. A cyberpunk shop UI with glow effects and a buy button"
-        className="mt-2 w-full rounded-lg border border-glass-border bg-surface-raised p-3 text-sm text-text placeholder:text-text-muted"
+        className="mt-2 w-full resize-none rounded-xl border border-glass-border bg-bg/70 p-3 text-sm text-text placeholder:text-text-muted/60 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
       />
 
       <button
         type="button"
         onClick={start}
-        className={cn(buttonVariants({ size: "lg" }), "mt-4 w-full")}
+        className={cn(buttonVariants({ size: "lg" }), "btn-glow-primary mt-4 w-full rounded-xl")}
       >
         Start Creating Free
       </button>

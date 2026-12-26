@@ -11,7 +11,7 @@ import { OG_PAGES } from "@/lib/og-pages";
 const OG = OG_PAGES["/script-generator"];
 
 export const metadata: Metadata = {
-  title: { absolute: OG.title },
+  title: OG.title,
   description: OG.description,
   alternates: { canonical: "/script-generator" },
   ...buildPageOpenGraph({ url: "/script-generator", ...OG }), // SOP-3W-02
@@ -26,7 +26,7 @@ const FAQS = [
   {
     question: "Is the script generator free?",
     answer:
-      "Yes - the free tier includes 50 AI generation credits per month. Each script generation costs one credit. Pro is $9.99 per month with unlimited generations when you need to scale.",
+      "Yes - the Free tier includes 50 AI generation credits per month. Each script generation costs one credit. You can edit on the canvas and export Luau for free.",
   },
   {
     question: "Do I need to know Luau to use it?",
@@ -98,6 +98,7 @@ export default function ScriptGeneratorPage() {
     },
     {
       "@type": "FAQPage",
+      "@id": `${SITE_URL}/script-generator#faq`,
       mainEntity: FAQS.map((f) => ({
         "@type": "Question",
         name: f.question,
@@ -183,6 +184,24 @@ export default function ScriptGeneratorPage() {
 
         <section>
           <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
+            Use a Roblox script GUI template instead of starting from a blank prompt
+          </h2>
+          <p className="mt-3 text-text-muted">
+            Starting with a Roblox script GUI template gives you a working hierarchy before you write a prompt. Browse <Link href="/templates" className="text-cyan-accent hover:underline">Roblox GUI templates</Link> to pick a menu, shop, HUD, inventory, or settings panel, then change the copy, colors, spacing, and device frame on the canvas. This approach keeps the first version concrete: you can see which Frame contains each control before exporting. It also saves AI credits because small visual edits do not require another generation. When you need custom behavior, ask for only the missing interaction and keep the rest of the layout intact.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
+            What changes between a LocalScript and a Client+Server export
+          </h2>
+          <p className="mt-3 text-text-muted">
+            A LocalScript export is the simplest choice when StarterGui needs one self-contained UI with its local events. A Client+Server export separates the visible interface from game logic that must stay authoritative, such as shop transactions, inventory updates, and rewards. Choose the first for menus and basic HUDs; choose the second when server validation matters. The <Link href="/" className="text-cyan-accent hover:underline">Roblox GUI maker</Link> keeps both options available without a paywall. If you are comparing workflows, read <Link href="/compare" className="text-cyan-accent hover:underline">Roblox GUI maker vs other tools</Link> to see where editable code fits your process.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-text">
             Example: generated Luau
           </h2>
           <p className="mt-3 text-text-muted">
@@ -224,6 +243,9 @@ export default function ScriptGeneratorPage() {
               </li>
             ))}
           </ol>
+          <p className="mt-4 text-sm text-text-muted">
+            For project setup, exports, and template development, visit the <Link href="/docs" className="text-cyan-accent hover:underline">Roblox GUI docs</Link>.
+          </p>
         </section>
 
         <section>
@@ -238,27 +260,13 @@ export default function ScriptGeneratorPage() {
             Best practices for prompt-to-Luau
           </h2>
           <p className="mt-3 text-text-muted">
-            The quality of the generated script depends on the prompt. Be
-            specific about layout and elements, not about implementation
-            details. Say &quot;a main menu with a Play button, Settings button, and
-            Store button, dark style, mobile&quot; rather than &quot;make a good menu.&quot;
-            The generator understands Roblox terms like ScreenGui, Frame,
-            TextButton, UIGridLayout, and UDim2, so naming them explicitly
-            gives it the right structure. If the first result is not quite
-            right, refine it on the canvas instead of regenerating - editing
-            on the canvas costs no credits, and the code updates as you drag.
-          </p>
-          <p className="mt-3 text-text-muted">
-            Common use cases: main menus with Play/Settings/Store buttons, shop
-            panels with item grids and Buy buttons, HUDs with health and ammo
-            counters, inventory grids with drag-and-drop slots, settings panels
-            with sliders and toggles, and dialogue boxes with typewriter text.
-            Each is a single prompt away, and the generated Luau follows Roblox
-            best practices - Scale-based sizing, clear instance names, and
-            commented sections so you know where to customize.
+            Name the layout, controls, style, and target device in your prompt. For example, ask for a mobile main menu with Play, Settings, and Store buttons instead of a generic menu. If the first result needs adjustment, move or recolor elements on the canvas instead of spending another credit. The exported Luau updates with those edits and keeps clear instance names for later customization.
           </p>
         </section>
 
+        <p className="text-sm text-text-muted">
+          Ready to refine a layout visually? Open the <Link href="/editor" className="text-cyan-accent hover:underline">Roblox GUI editor</Link> and export when you are ready.
+        </p>
         <CTASection
           title="Generate your first GUI script"
           description="Free to start. 50 AI credits per month, no credit card required."

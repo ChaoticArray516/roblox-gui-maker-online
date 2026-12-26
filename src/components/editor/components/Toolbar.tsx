@@ -137,7 +137,7 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
         // 存储不可用静默——下载兜底仍在
       }
       downloadProject();
-      showToast("Project downloaded — log in to save it to the cloud.", "info", {
+      showToast("Local backup downloaded. Log in to save to the cloud — your edits will auto-save when you return.", "info", {
         href: `/auth/login?next=${encodeURIComponent(currentPathAsNext())}`,
         label: "Log in to save",
       });
@@ -165,7 +165,10 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
       setSavedAt(new Date());
       actions.clearDraft(); // SOP-3U-07: 落库成功 = 清除时机②
       trackEvent("project_saved", { source: "manual" }); // SOP-3X-05
-      showToast("Saved to cloud", "success");
+      showToast("Saved to cloud", "success", {
+        href: "/dashboard/projects",
+        label: "My Projects",
+      });
     } catch (e) {
       console.error("Cloud save failed:", e);
       downloadProject();
@@ -181,7 +184,7 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
   };
 
   return (
-    <header className="flex h-12 items-center justify-between gap-2 border-b border-glass-border bg-surface px-3">
+    <header className="glass-card flex h-12 shrink-0 items-center justify-between gap-2 rounded-2xl px-3">
       {/* 左：Logo + 撤销/重做 + 项目名（SAVE-03） */}
       <div className="flex items-center gap-2">
         <Link href="/" className="flex items-center gap-2">
@@ -249,7 +252,7 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
                 onClick={() => actions.setDeviceType(d.type)}
                 aria-label={d.label}
                 aria-pressed={active}
-                className={`rounded-md p-1.5 transition-colors ${active ? "bg-brand-500 text-white" : "text-text-muted hover:text-text"}`}
+                className={`rounded-md border p-1.5 transition-colors ${active ? "border-cyan-accent/60 bg-cyan-accent/15 text-cyan-accent shadow-[0_0_12px_-2px_rgba(34,211,238,0.45)]" : "border-transparent text-text-muted hover:text-text"}`}
               >
                 <Icon className="size-4" />
               </button>
@@ -271,7 +274,7 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
           type="button"
           onClick={() => onSwitchTab("ai")}
           aria-label="AI generate"
-          className="flex items-center gap-1.5 rounded-md bg-cyan-accent/10 px-2.5 py-1.5 text-sm font-medium text-cyan-accent transition-colors hover:bg-cyan-accent/20"
+          className="flex items-center gap-1.5 rounded-md border border-cyan-accent/40 bg-cyan-accent/10 px-2.5 py-1.5 text-sm font-medium text-cyan-accent shadow-[0_0_16px_-4px_rgba(34,211,238,0.45)] transition-colors hover:bg-cyan-accent/20"
         >
           <Sparkles className="size-4" />
           <span className="hidden sm:inline">AI</span>
@@ -333,7 +336,7 @@ export function Toolbar({ onSwitchTab }: { onSwitchTab: (tab: "components" | "hi
           type="button"
           onClick={handleExportLuau}
           aria-label="Export Luau"
-          className="flex items-center gap-1.5 rounded-md bg-brand-500 px-2.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-400"
+          className="btn-glow-primary flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium"
         >
           <FileCode className="size-4" />
           <span className="hidden sm:inline">Luau</span>
